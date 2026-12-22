@@ -1,5 +1,5 @@
 import { axiosInstance, generateSort, generateFilter } from "./utils";
-import { stringify } from "query-string";
+import queryString from "query-string";
 import type { AxiosInstance } from "axios";
 import type { DataProvider } from "@refinedev/core";
 import axios from "axios";
@@ -7,6 +7,8 @@ import Cookies from "js-cookie";
 import { jwtVerify } from "jose"; // Import untuk mendekripsi token
 
 const secret = new TextEncoder().encode(process.env.NEXT_PUBLIC_JWT_SECRET);
+
+const { stringify } = queryString;
 
 // Interceptor untuk menambahkan token ke setiap permintaan
 axiosInstance.interceptors.request.use(

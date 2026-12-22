@@ -1,4 +1,3 @@
-import { DevtoolsProvider } from "@providers/devtools";
 import { useNotificationProvider, RefineThemes } from "@refinedev/antd";
 import { Refine } from "@refinedev/core";
 import { RefineKbar, RefineKbarProvider } from "@refinedev/kbar";
@@ -67,7 +66,6 @@ export default function RootLayout({
           <Suspense>
             <RefineKbarProvider>
               <AntdRegistry>
-                <DevtoolsProvider>
                   <Refine
                     routerProvider={routerProvider}
                     dataProvider={dataProviders}
@@ -241,7 +239,6 @@ export default function RootLayout({
                     {children}
                     <RefineKbar />
                   </Refine>
-                </DevtoolsProvider>
               </AntdRegistry>
             </RefineKbarProvider>
           </Suspense>
