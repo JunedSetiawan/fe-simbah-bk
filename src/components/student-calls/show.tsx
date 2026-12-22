@@ -71,7 +71,7 @@ export const StudentCallsShow = () => {
             <Descriptions.Item label="NISN">
               <TextField value={nisn} />
             </Descriptions.Item>
-            <Descriptions.Item label="Kelas" span={2}>
+            <Descriptions.Item label="Kelas" span="filled">
               <TextField value={className} />
             </Descriptions.Item>
           </Descriptions>
@@ -86,13 +86,13 @@ export const StudentCallsShow = () => {
           variant="borderless"
         >
           <Descriptions column={{ xs: 1, sm: 2 }} bordered>
-            <Descriptions.Item label="Tanggal & Waktu" span={2}>
+            <Descriptions.Item label="Tanggal & Waktu" span="filled">
               <DateField
                 value={formatDate(record?.date)}
                 format="DD MMMM YYYY HH:mm:ss"
               />
             </Descriptions.Item>
-            <Descriptions.Item label="Catatan" span={2}>
+            <Descriptions.Item label="Catatan" span="filled">
               <TextField value={record?.text} />
             </Descriptions.Item>
           </Descriptions>
@@ -113,7 +113,7 @@ export const StudentCallsShow = () => {
             <Descriptions.Item label="Dibuat Pada">
               <DateField value={createdAt} format="DD MMMM YYYY HH:mm:ss" />
             </Descriptions.Item>
-            <Descriptions.Item label="Diperbarui Pada" span={2}>
+            <Descriptions.Item label="Diperbarui Pada" span="filled">
               <DateField value={updatedAt} format="DD MMMM YYYY HH:mm:ss" />
             </Descriptions.Item>
           </Descriptions>

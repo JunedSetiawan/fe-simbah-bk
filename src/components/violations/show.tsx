@@ -180,7 +180,7 @@ export const ViolationsShow = () => {
                   <DateField value={record?.createdAt} format="DD MMMM YYYY" />
                 </Space>
               </Descriptions.Item>
-              <Descriptions.Item label="Peraturan yang Dilanggar" span={2}>
+              <Descriptions.Item label="Peraturan yang Dilanggar" span="filled">
                 <Space direction="vertical" size={4}>
                   <Text strong>{regulation?.name}</Text>
                   {regulation?.category && (
@@ -230,7 +230,7 @@ export const ViolationsShow = () => {
 
         <Descriptions column={{ xs: 1, sm: 2 }} bordered>
           {regulation?.description && (
-            <Descriptions.Item label="Deskripsi Peraturan" span={2}>
+            <Descriptions.Item label="Deskripsi Peraturan" span="filled">
               {regulation?.description}
             </Descriptions.Item>
           )}

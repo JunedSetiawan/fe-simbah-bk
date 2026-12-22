@@ -235,6 +235,8 @@ export default async function RootLayout({
                     options={{
                       syncWithLocation: true,
                       warnWhenUnsavedChanges: true,
+                      // Don't send usage data to telemetry.refine.dev (it rate-limits with 429).
+                      disableTelemetry: true,
                       projectId: "PPapVH-nZKuqU-6aYAL4"
                     }}
                   >

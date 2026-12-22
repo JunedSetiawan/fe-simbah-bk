@@ -345,7 +345,7 @@ export const AwardsShow = () => {
                   layout="vertical"
                   bordered
                 >
-                  <Descriptions.Item label="Nama Regulasi" span={3}>
+                  <Descriptions.Item label="Nama Regulasi" span="filled">
                     <Text strong>{regulation.name}</Text>
                   </Descriptions.Item>
                   <Descriptions.Item label="Kategori">
@@ -366,7 +366,7 @@ export const AwardsShow = () => {
                     />
                   </Descriptions.Item>
                   {regulation.description && (
-                    <Descriptions.Item label="Deskripsi Regulasi" span={3}>
+                    <Descriptions.Item label="Deskripsi Regulasi" span="filled">
                       {regulation.description}
                     </Descriptions.Item>
                   )}
