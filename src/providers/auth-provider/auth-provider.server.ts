@@ -6,7 +6,7 @@ const secret = new TextEncoder().encode(process.env.NEXT_PUBLIC_JWT_SECRET);
 
 export const authProviderServer: Pick<AuthProvider, "check"> = {
   check: async () => {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const auth = cookieStore.get("auth");
 
     if (auth) {

@@ -11,14 +11,6 @@
 }
 
 
- :where(.css-dev-only-do-not-override-odgtvf).ant-menu-dark.ant-menu-inline .ant-menu-sub.ant-menu-inline,
- :where(.css-dev-only-do-not-override-odgtvf).ant-menu-dark>.ant-menu.ant-menu-inline .ant-menu-sub.ant-menu-inline {
-     background: rgba(44, 89, 90, 1) !important;
- }
- :where(.css-odgtvf).ant-menu-dark.ant-menu-inline .ant-menu-sub.ant-menu-inline,
- :where(.css-odgtvf).ant-menu-dark>.ant-menu.ant-menu-inline .ant-menu-sub.ant-menu-inline {
-     background: rgba(44, 89, 90, 1) !important;
- }
 /* Override Ant Design menu item styles */
 .ant-menu-item a {
     color: white !important;
@@ -39,8 +31,38 @@
 .ant-menu-submenu .anticon {
     color: white !important;
 }
-:where(.css-dev-only-do-not-override-1yacf91).ant-menu-dark .ant-menu-item-selected {
+/* Selected top-level item (no hashed antd class, so it survives antd upgrades) */
+.ant-menu-dark .ant-menu-item-selected {
     background-color: #3f7f80 !important;
+}
+
+/* Submenu children (e.g. "Rekap Pelanggaran & Prestasi"): white panel, dark text */
+.ant-menu-dark.ant-menu-inline .ant-menu-sub.ant-menu-inline {
+    background: #ffffff !important;
+    border-radius: 8px;
+    margin: 4px 8px;
+    padding: 4px 0;
+}
+
+.ant-menu-dark .ant-menu-sub .ant-menu-item,
+.ant-menu-dark .ant-menu-sub .ant-menu-item a,
+.ant-menu-dark .ant-menu-sub .ant-menu-item .anticon {
+    color: #2c595a !important;
+}
+
+.ant-menu-dark .ant-menu-sub .ant-menu-item {
+    margin-top: 4px !important;
+    width: calc(100% - 8px);
+    margin-inline: 4px;
+}
+
+.ant-menu-dark .ant-menu-sub .ant-menu-item:hover {
+    background-color: #eef5f5 !important;
+}
+
+.ant-menu-dark .ant-menu-sub .ant-menu-item-selected {
+    background-color: #d9ebeb !important;
+    font-weight: 600;
 }
 
 /* Add to your global CSS */

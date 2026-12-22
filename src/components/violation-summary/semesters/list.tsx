@@ -2,7 +2,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { useCustom, useApiUrl, useSelect, CanAccess } from "@refinedev/core";
+import {
+  useApiUrl,
+  CanAccess,
+} from "@refinedev/core";
+import { useSelect } from "@hooks/useCoreSelect";
+import { useCustom } from "@hooks/useCustom";
 import { List, DateField } from "@refinedev/antd";
 import {
   Table,
@@ -19,11 +24,11 @@ import {
   Divider,
   Descriptions,
   Tabs,
-  notification,
   Empty,
   Popover,
   Alert,
 } from "antd";
+import { notification } from "@utils/antdStatic";
 import dayjs from "dayjs";
 import UnauthorizedPage from "@app/unauthorized";
 import { SelectProps } from "antd/lib";
@@ -95,7 +100,11 @@ export const ViolationSummarySemesterList = () => {
     optionValue: "id",
   });
 
-  const { isLoading: isLoadingStudents } = useCustom<{ data: Student[] }>({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom<{ data: Student[] }>({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -166,9 +175,12 @@ export const ViolationSummarySemesterList = () => {
 
   // Get semester summary data
   const {
-    data: semesterSummaryData,
-    isLoading: semesterSummaryLoading,
-    refetch,
+    query: {
+      isLoading: semesterSummaryLoading,
+      refetch
+    },
+
+    result: semesterSummaryData
   } = useCustom({
     url: `${apiUrl}/violation-summary/semester`,
     method: "get",

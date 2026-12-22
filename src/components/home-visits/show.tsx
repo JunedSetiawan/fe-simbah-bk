@@ -25,12 +25,11 @@ import {
   Modal,
   Form,
   Input,
-  message,
 } from "antd";
+import { message, modal } from "@utils/antdStatic";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
-import axios from "axios";
 import {
   UserOutlined,
   HomeOutlined,
@@ -46,6 +45,7 @@ import {
 } from "@ant-design/icons";
 import UnauthorizedPage from "@app/unauthorized";
 
+import { sendWhatsApp } from "@utils/whatsapp";
 // Initialize dayjs plugins
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -55,66 +55,24 @@ const { TextArea } = Input;
 
 // WhatsApp Service - similar to the one used in create component
 const WhatsAppService = {
-  async sendMessage(data: {
-    target: any;
-    message: any;
-    countryCode: any;
-    delay: any;
-    schedule?: any;
-  }) {
+  async sendMessage(data: Record<string, any>) {
+    if (!data.target || !data.message) {
+      throw new Error("Missing required fields: target or message");
+    }
+    // Fonnte expects a Unix timestamp (seconds) for scheduled messages.
+    const schedule =
+      data.schedule && data.schedule !== "0"
+        ? Math.floor(new Date(data.schedule).getTime() / 1000)
+        : undefined;
     try {
-      // Convert data to proper format
-      const formData = new URLSearchParams();
-
-      // Ensure all required fields are present and not empty
-      if (!data.target || !data.message) {
-        throw new Error("Missing required fields: target or message");
-      }
-
-      // Add required fields
-      formData.append("target", data.target);
-      formData.append("message", data.message);
-
-      // Add optional fields if present
-      if (data.countryCode) {
-        formData.append("countryCode", data.countryCode);
-      }
-
-      // Handle scheduling differently - Fonnte API requires specific format
-      if (data.schedule && data.schedule !== "0") {
-        // Convert to Unix timestamp (seconds since epoch)
-        const scheduleTimestamp = Math.floor(
-          dayjs(data.schedule).valueOf() / 1000
-        );
-        formData.append("schedule", scheduleTimestamp.toString());
-
-        // Set delay (in seconds) if provided, otherwise default to 0
-        formData.append("delay", data.delay || "0");
-      }
-
-      const response = await axios.post(
-        "https://api.fonnte.com/send",
-        formData,
-        {
-          headers: {
-            Authorization: process.env.NEXT_PUBLIC_TOKEN_FONNTE_API,
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-        }
-      );
-
-      if (!response.data || !response.data.status) {
-        throw new Error(
-          `API Fonnte error: ${response.data?.reason || "Unknown error"}`
-        );
-      }
-
-      return response.data;
-    } catch (error) {
-      console.error("WhatsApp send error:", error);
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
-      throw new Error(`Failed to send message: ${errorMessage}`);
+      return await sendWhatsApp({
+        target: String(data.target),
+        message: String(data.message),
+        schedule,
+        delay: data.delay !== undefined ? Number(data.delay) : undefined,
+      });
+    } catch (error: any) {
+      throw new Error(`Failed to send message: ${error.message}`);
     }
   },
 
@@ -140,10 +98,14 @@ export const HomeVisitsShow = () => {
   const [sendingNotification, setSendingNotification] = useState(false);
 
   // Custom mutation for approving home visit
-  const { mutate: approveVisit, isLoading: isApproving } = useCustomMutation();
+  const { mutate: approveVisit, mutation: {
+    isPending: isApproving
+  } } = useCustomMutation();
 
   // Custom mutation for rejecting home visit
-  const { mutate: rejectVisit, isLoading: isRejecting } = useCustomMutation();
+  const { mutate: rejectVisit, mutation: {
+    isPending: isRejecting
+  } } = useCustomMutation();
 
   const showRejectModal = () => {
     setRejectModalVisible(true);
@@ -239,7 +201,7 @@ export const HomeVisitsShow = () => {
   };
 
   const handleApprove = () => {
-    Modal.confirm({
+    modal.confirm({
       title: "Konfirmasi Persetujuan",
       content: "Apakah Anda yakin ingin menyetujui kunjungan rumah ini?",
       okText: "Ya, Setujui",
@@ -500,7 +462,7 @@ export const HomeVisitsShow = () => {
                   <span>Informasi Siswa</span>
                 </Space>
               }
-              bordered={false}
+              variant="borderless"
               style={{ height: "100%" }}
             >
               <Space direction="vertical" style={{ width: "100%" }}>
@@ -537,7 +499,7 @@ export const HomeVisitsShow = () => {
                   <span>Status Kunjungan</span>
                 </Space>
               }
-              bordered={false}
+              variant="borderless"
               style={{ height: "100%" }}
             >
               <Space direction="vertical" style={{ width: "100%" }}>
@@ -611,7 +573,7 @@ export const HomeVisitsShow = () => {
                   <span>Detail Kunjungan</span>
                 </Space>
               }
-              bordered={false}
+              variant="borderless"
             >
               <Descriptions
                 bordered
@@ -687,7 +649,7 @@ export const HomeVisitsShow = () => {
                   <span>Dokumentasi</span>
                 </Space>
               }
-              bordered={false}
+              variant="borderless"
             >
               {renderDocumentation()}
             </Card>
@@ -702,7 +664,7 @@ export const HomeVisitsShow = () => {
                   <span>Informasi Pembuatan</span>
                 </Space>
               }
-              bordered={false}
+              variant="borderless"
               style={{ height: "100%" }}
             >
               <Timeline

@@ -1,4 +1,6 @@
 import { useNotificationProvider, RefineThemes } from "@refinedev/antd";
+import { AntdReact19Patch } from "@providers/antd-patch";
+import { AntdAppProvider } from "@providers/antd-app";
 import { Refine } from "@refinedev/core";
 import { RefineKbar, RefineKbarProvider } from "@refinedev/kbar";
 import routerProvider from "@refinedev/nextjs-router";
@@ -39,12 +41,12 @@ export const metadata: Metadata = {
   authors: [{ name: "Jun", url: "https://juned-setiawan.vercel.app" }],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const theme = cookieStore.get("theme");
 
   return (
@@ -56,6 +58,7 @@ export default function RootLayout({
         />
       </head> */}
       <body>
+        <AntdReact19Patch />
         <ConfigProvider
           theme={{
             token: {
@@ -63,6 +66,7 @@ export default function RootLayout({
             },
           }}
         >
+          <AntdAppProvider>
           <Suspense>
             <RefineKbarProvider>
               <AntdRegistry>
@@ -231,8 +235,7 @@ export default function RootLayout({
                     options={{
                       syncWithLocation: true,
                       warnWhenUnsavedChanges: true,
-                      useNewQueryKeys: true,
-                      projectId: "PPapVH-nZKuqU-6aYAL4",
+                      projectId: "PPapVH-nZKuqU-6aYAL4"
                     }}
                   >
                     {/* <InstallButton /> */}
@@ -242,6 +245,7 @@ export default function RootLayout({
               </AntdRegistry>
             </RefineKbarProvider>
           </Suspense>
+          </AntdAppProvider>
         </ConfigProvider>
       </body>
     </html>

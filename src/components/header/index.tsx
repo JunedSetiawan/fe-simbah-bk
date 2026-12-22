@@ -1,12 +1,12 @@
 "use client";
 
 import { ColorModeContext } from "@contexts/color-mode";
-import type { RefineThemedLayoutV2HeaderProps } from "@refinedev/antd";
+import type { RefineThemedLayoutHeaderProps as RefineThemedLayoutV2HeaderProps } from "@refinedev/antd";
 import {
   useActiveAuthProvider,
   useGetIdentity,
   useLogout,
-  useNavigation,
+  useGo,
   useTranslate,
   useWarnAboutChange,
 } from "@refinedev/core";
@@ -22,6 +22,7 @@ import {
   Grid,
   ConfigProvider,
   Tag,
+  type MenuProps,
 } from "antd";
 import React, { useContext, useMemo } from "react";
 import {
@@ -31,7 +32,7 @@ import {
   LogoutOutlined,
   MenuOutlined,
 } from "@ant-design/icons";
-import { Dropdown, Menu as AntdMenu } from "antd";
+import { Dropdown } from "antd";
 import { useThemedLayoutContext } from "@refinedev/antd";
 import Image from "next/image";
 import LogoImage from "@/public/logo/logo-smkn-jenangan.png";
@@ -98,9 +99,7 @@ export const Header: React.FC<RefineThemedLayoutV2HeaderProps> = ({
     height: "64px",
   };
 
-  const { mutate: mutateLogout } = useLogout({
-    v3LegacyAuthProviderCompatible: Boolean(activeAuthProvider?.isLegacy),
-  });
+  const { mutate: mutateLogout } = useLogout();
 
   const handleLogout = () => {
     if (warnWhen) {
@@ -163,49 +162,48 @@ export const Header: React.FC<RefineThemedLayoutV2HeaderProps> = ({
     headerStyles.zIndex = 1;
   }
 
-  const { push } = useNavigation();
+  const go = useGo();
 
-  const userMenu = (
-    <AntdMenu
-      style={{
-        minWidth: "200px",
-      }}
-    >
-      <AntdMenu.Item
-        style={{ padding: "8px 16px" }}
-        onClick={() => push("/profile")}
-      >
-        <div style={{ textAlign: "center", marginBottom: "8px" }}>
-          <Avatar
-            src={avatar}
-            alt={user?.username}
-            size={64}
-            style={{ marginBottom: "8px" }}
-          />
-          <div style={{ fontWeight: "500" }}>
-            {user?.teacher?.name ||
-              user?.student?.name ||
-              user?.parent?.name ||
-              user?.username}
+  const userMenu: MenuProps = {
+    style: { minWidth: "200px" },
+    items: [
+      {
+        key: "profile",
+        style: { padding: "8px 16px" },
+        onClick: () => go({ to: "/profile" }),
+        label: (
+          <div style={{ textAlign: "center", marginBottom: "8px" }}>
+            <Avatar
+              src={avatar}
+              alt={user?.username}
+              size={64}
+              style={{ marginBottom: "8px" }}
+            />
+            <div style={{ fontWeight: "500" }}>
+              {user?.teacher?.name ||
+                user?.student?.name ||
+                user?.parent?.name ||
+                user?.username}
+            </div>
+            <Tag color="cyan">
+              {user?.profileType === "Umum"
+                ? "Admin"
+                : user?.profileType || "N/A"}
+            </Tag>
           </div>
-          <Tag color="cyan">
-            {user?.profileType === "Umum"
-              ? "Admin"
-              : user?.profileType || "N/A"}
-          </Tag>
-        </div>
-      </AntdMenu.Item>
-      <AntdMenu.Divider />
-      <AntdMenu.Item
-        icon={<LogoutOutlined />}
-        onClick={handleLogout}
-        danger
-        style={{ padding: "8px 16px" }}
-      >
-        {translate("buttons.logout", "Logout")}
-      </AntdMenu.Item>
-    </AntdMenu>
-  );
+        ),
+      },
+      { type: "divider" },
+      {
+        key: "logout",
+        icon: <LogoutOutlined />,
+        danger: true,
+        style: { padding: "8px 16px" },
+        onClick: handleLogout,
+        label: translate("buttons.logout", "Logout"),
+      },
+    ],
+  };
 
   // App title and logo component for mobile view
   const AppTitle = () => (
@@ -239,7 +237,7 @@ export const Header: React.FC<RefineThemedLayoutV2HeaderProps> = ({
       {/* Right section - User avatar and dropdown */}
       {(user?.username || user?.profileType) && (
         <Dropdown
-          overlay={userMenu}
+          menu={userMenu}
           trigger={["click"]}
           placement="bottomRight"
         >

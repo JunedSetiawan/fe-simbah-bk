@@ -33,7 +33,9 @@ export const ViolationsShow = () => {
 
   const record = query?.data?.data;
 
-  const { data: regulationData, isLoading: regulationIsLoading } = useOne({
+  const { result: regulationData, query: {
+    isLoading: regulationIsLoading
+  } } = useOne({
     resource: "regulations",
     id: record?.regulationId || "",
     queryOptions: {
@@ -67,7 +69,7 @@ export const ViolationsShow = () => {
     );
   }
 
-  const regulation = regulationData?.data;
+  const regulation = regulationData;
   const studentClass = record?.studentClass;
   const student = studentClass?.user?.student;
   const classInfo = studentClass?.class;
@@ -124,7 +126,7 @@ export const ViolationsShow = () => {
         {/* Student Information Section */}
         <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
           <Col xs={24}>
-            <Card bordered={false} style={{ background: "#f9f9f9" }}>
+            <Card variant="borderless" style={{ background: "#f9f9f9" }}>
               <Row gutter={16} align="middle">
                 <Col xs={24} sm={4} md={3} lg={2}>
                   <Avatar
@@ -202,7 +204,7 @@ export const ViolationsShow = () => {
             </Descriptions>
           </Col>
           <Col xs={24} md={8}>
-            <Card bordered={false} style={{ background: "#f0f2f5" }}>
+            <Card variant="borderless" style={{ background: "#f0f2f5" }}>
               <Space direction="vertical" size={16} style={{ width: "100%" }}>
                 <div>
                   <Title level={5}>

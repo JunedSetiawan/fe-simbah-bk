@@ -1,23 +1,31 @@
 "use client";
 
 import React, { useState } from "react";
-import { Create, useForm, useSelect } from "@refinedev/antd";
+import {
+  Create,
+  useForm,
+} from "@refinedev/antd";
+import { useSelect } from "@hooks/useSelect";
 import {
   Form,
   Input,
   Select,
   Upload,
   Button,
-  notification,
   Divider,
   Alert,
 } from "antd";
+import { notification } from "@utils/antdStatic";
 import { UploadOutlined } from "@ant-design/icons";
-import { CanAccess, useApiUrl, useCustom } from "@refinedev/core";
+import {
+  CanAccess,
+  useApiUrl,
+} from "@refinedev/core";
+import { useCustom } from "@hooks/useCustom";
 import type { UploadFile } from "antd/lib";
 import UnauthorizedPage from "@app/unauthorized";
 
-export const AwardsCreate = () => {
+const AwardsCreateContent = () => {
   const { TextArea } = Input;
   const apiUrl = useApiUrl();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
@@ -41,7 +49,11 @@ export const AwardsCreate = () => {
     optionValue: "id",
   });
 
-  const { isLoading: isLoadingStudents } = useCustom({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -114,11 +126,7 @@ export const AwardsCreate = () => {
   };
 
   return (
-    <CanAccess
-      resource="awards"
-      action="create"
-      fallback={<UnauthorizedPage />}
-    >
+    <>
       <Create saveButtonProps={saveButtonProps}>
         <Alert
           message={<strong>Perhatian</strong>}
@@ -218,6 +226,14 @@ export const AwardsCreate = () => {
           </div>
         </Form>
       </Create>
-    </CanAccess>
+    </>
   );
 };
+
+// Check access before mounting the page, so the form created by useForm /
+// useTable is connected to its <Form> on the first render.
+export const AwardsCreate = () => (
+  <CanAccess resource="awards" action="create" fallback={<UnauthorizedPage />}>
+    <AwardsCreateContent />
+  </CanAccess>
+);

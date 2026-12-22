@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { BaseRecord, useApiUrl, useCustom, useSelect } from "@refinedev/core";
+import {
+  BaseRecord,
+  useApiUrl,
+} from "@refinedev/core";
+import { useSelect } from "@hooks/useCoreSelect";
+import { useCustom } from "@hooks/useCustom";
 import {
   useTable,
   List,
@@ -17,13 +22,13 @@ import {
   Tag,
   Grid,
   Form,
-  notification,
   Card,
   Row,
   Col,
   Select,
   Button,
 } from "antd";
+import { notification } from "@utils/antdStatic";
 import {
   ClearOutlined,
   ClockCircleOutlined,
@@ -39,43 +44,25 @@ export const StudentCallsList = () => {
   // State for filter values
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [students, setStudents] = useState<any[]>([]);
-  const [filters, setFilters] = useState({
-    classId: undefined,
-    studentId: undefined,
-  });
 
-  // Form instance for the filter form
-  const [form] = Form.useForm();
-
-  const { tableProps } = useTable({
+  const {
+    searchFormProps, tableProps } = useTable({
     syncWithLocation: true,
-    filters: {
-      initial: [
-        {
-          field: "studentClasses.class.id",
-          operator: "eq",
-          value: filters.classId,
-        },
-        {
-          field: "studentClasses.user.student.id",
-          operator: "eq",
-          value: filters.studentId,
-        },
-      ],
-      permanent: [
-        {
-          field: "studentClasses.class.id",
-          operator: "eq",
-          value: filters.classId,
-        },
-        {
-          field: "studentClasses.user.student.id",
-          operator: "eq",
-          value: filters.studentId,
-        },
-      ],
-    },
+    // Filters come from the search form (searchFormProps).
+    onSearch: (values: any) => [
+      {
+        field: "studentClasses.class.id",
+        operator: "eq",
+        value: values.classId,
+      },
+      {
+        field: "studentClasses.user.student.id",
+        operator: "eq",
+        value: values.studentId,
+      },
+    ],
   });
+  const form = searchFormProps.form!;
 
   // Get class options
   const { options: classOptions } = useSelect({
@@ -85,7 +72,11 @@ export const StudentCallsList = () => {
   });
 
   // Fetch students when class is selected
-  const { isLoading: isLoadingStudents } = useCustom<{ data: any[] }>({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom<{ data: any[] }>({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -137,29 +128,13 @@ export const StudentCallsList = () => {
     form.setFieldsValue({ studentId: undefined }); // Reset student when class changes
   };
 
-  // Handle search button click
-  const handleSearch = (values: {
-    classId: any;
-    studentId: any;
-    serviceField: any;
-    serviceType: any;
-  }) => {
-    // Update filters
-    setFilters({
-      classId: values.classId,
-      studentId: values.studentId,
-    });
-  };
-
   // Handle reset button click
   const handleReset = () => {
     form.resetFields();
     setSelectedClassId(null);
     setStudents([]);
-    setFilters({
-      classId: undefined,
-      studentId: undefined,
-    });
+    // Re-run the search with the cleared form.
+    form.submit();
   };
 
   const formatDate = (dateValue: string) => {
@@ -191,7 +166,7 @@ export const StudentCallsList = () => {
           </Space>
         }
       >
-        <Form form={form} layout="vertical" onFinish={handleSearch}>
+        <Form {...searchFormProps} layout="vertical">
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={12} md={6}>
               <Form.Item name="classId" label="Kelas">

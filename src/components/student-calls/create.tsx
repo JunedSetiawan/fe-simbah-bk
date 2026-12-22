@@ -6,71 +6,41 @@ import {
   Input,
   DatePicker,
   Divider,
-  notification,
   Select,
   Checkbox,
   Modal,
   Progress,
   Space,
 } from "antd";
+import { notification } from "@utils/antdStatic";
 import dayjs from "dayjs";
 import { SelectProps } from "antd/lib";
-import { useApiUrl, useCustom, useSelect } from "@refinedev/core";
-import axios from "axios";
+import {
+  useApiUrl,
+} from "@refinedev/core";
+import { useSelect } from "@hooks/useCoreSelect";
+import { useCustom } from "@hooks/useCustom";
 
+import { sendWhatsApp } from "@utils/whatsapp";
 // WhatsApp Service
 const WhatsAppService = {
   async sendMessage(data: Record<string, any>) {
+    if (!data.target || !data.message) {
+      throw new Error("Missing required fields: target or message");
+    }
+    // Fonnte expects a Unix timestamp (seconds) for scheduled messages.
+    const schedule =
+      data.schedule && data.schedule !== "0"
+        ? Math.floor(new Date(data.schedule).getTime() / 1000)
+        : undefined;
     try {
-      // Convert data to proper format
-      const formData = new URLSearchParams();
-
-      // Ensure all required fields are present and not empty
-      if (!data.target || !data.message) {
-        throw new Error("Missing required fields: target or message");
-      }
-
-      // Add required fields
-      formData.append("target", data.target);
-      formData.append("message", data.message);
-
-      // Add optional fields if present
-      if (data.countryCode) {
-        formData.append("countryCode", data.countryCode);
-      }
-
-      // Handle scheduling if present
-      if (data.schedule && data.schedule !== "0") {
-        // Convert to Unix timestamp (seconds since epoch)
-        const scheduleTimestamp = Math.floor(
-          dayjs(data.schedule).valueOf() / 1000
-        );
-        formData.append("schedule", scheduleTimestamp.toString());
-
-        // Set delay (in seconds) if provided, otherwise default to 0
-        formData.append("delay", data.delay || "0");
-      }
-
-      const response = await axios.post(
-        "https://api.fonnte.com/send",
-        formData,
-        {
-          headers: {
-            Authorization: process.env.NEXT_PUBLIC_TOKEN_FONNTE_API,
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-        }
-      );
-
-      if (!response.data || !response.data.status) {
-        throw new Error(
-          `API Fonnte error: ${response.data?.reason || "Unknown error"}`
-        );
-      }
-
-      return response.data;
+      return await sendWhatsApp({
+        target: String(data.target),
+        message: String(data.message),
+        schedule,
+        delay: data.delay !== undefined ? Number(data.delay) : undefined,
+      });
     } catch (error: any) {
-      console.error("WhatsApp send error:", error);
       throw new Error(`Failed to send message: ${error.message}`);
     }
   },
@@ -115,7 +85,11 @@ export const StudentCallsCreate = () => {
   >(null);
 
   // Fetch students when class is selected
-  const { isLoading: isLoadingStudents } = useCustom<{ data: Student[] }>({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom<{ data: Student[] }>({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {

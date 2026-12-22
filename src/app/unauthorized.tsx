@@ -7,13 +7,14 @@ import {
   ArrowLeftOutlined,
 } from "@ant-design/icons";
 import { useRouter } from "next/router";
-import { ThemedLayoutV2 } from "@refinedev/antd";
-import { Authenticated, useGetIdentity, useNavigation } from "@refinedev/core";
+import { ThemedLayout as ThemedLayoutV2 } from "@refinedev/antd";
+import { Authenticated, useBack, useGetIdentity, useGo } from "@refinedev/core";
 
 const { Paragraph, Text, Title } = Typography;
 
 const UnauthorizedPage = () => {
-  const router = useNavigation();
+  const back = useBack();
+  const go = useGo();
   const { data: identity } = useGetIdentity<{ profileType?: string }>();
   //   const from = router.query.from || "/";
 
@@ -49,14 +50,14 @@ const UnauthorizedPage = () => {
                 type="primary"
                 key="back"
                 icon={<ArrowLeftOutlined />}
-                onClick={() => router.goBack()}
+                onClick={() => back()}
               >
                 Kembali
               </Button>,
               <Button
                 key="home"
                 icon={<HomeOutlined />}
-                onClick={() => router.push("/")}
+                onClick={() => go({ to: "/" })}
               >
                 Kembali ke Beranda
               </Button>,

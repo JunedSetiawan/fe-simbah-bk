@@ -8,15 +8,20 @@ import {
   DatePicker,
   Select,
   Divider,
-  notification,
   Radio,
 } from "antd";
+import { notification } from "@utils/antdStatic";
 import dayjs from "dayjs";
-import { CanAccess, useApiUrl, useCustom, useSelect } from "@refinedev/core";
+import {
+  CanAccess,
+  useApiUrl,
+} from "@refinedev/core";
+import { useSelect } from "@hooks/useCoreSelect";
+import { useCustom } from "@hooks/useCustom";
 import { SelectProps } from "antd/lib";
 import UnauthorizedPage from "@app/unauthorized";
 
-export const CounselingCreate = () => {
+const CounselingCreateContent = () => {
   const { TextArea } = Input;
   const { formProps, saveButtonProps, query } = useForm();
   const apiUrl = useApiUrl();
@@ -39,7 +44,11 @@ export const CounselingCreate = () => {
   const [students, setStudents] = useState<Student[]>([]);
 
   // Fetch students when class is selected
-  const { isLoading: isLoadingStudents } = useCustom<{ data: Student[] }>({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom<{ data: Student[] }>({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -126,11 +135,7 @@ export const CounselingCreate = () => {
   ];
 
   return (
-    <CanAccess
-      resource="counselings"
-      action="create"
-      fallback={<UnauthorizedPage />}
-    >
+    <>
       <Create saveButtonProps={saveButtonProps}>
         <Form {...formProps} layout="vertical">
           <h1>Pilih Siswa</h1>
@@ -257,6 +262,14 @@ export const CounselingCreate = () => {
           </Form.Item>
         </Form>
       </Create>
-    </CanAccess>
+    </>
   );
 };
+
+// Check access before mounting the page, so the form created by useForm /
+// useTable is connected to its <Form> on the first render.
+export const CounselingCreate = () => (
+  <CanAccess resource="counselings" action="create" fallback={<UnauthorizedPage />}>
+    <CounselingCreateContent />
+  </CanAccess>
+);

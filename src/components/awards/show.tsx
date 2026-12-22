@@ -52,15 +52,19 @@ export const AwardsShow = () => {
   const record = data?.data;
 
   const apiUrl = useApiUrl();
-  const { goBack, list } = useNavigation();
+  const { list } = useNavigation();
   const { open } = useNotification();
 
   // Mutations for approving and rejecting awards
-  const { mutate: updateStatus, isLoading: updateStatusLoading } =
+  const { mutate: updateStatus, mutation: {
+    isPending: updateStatusLoading
+  } } =
     useCustomMutation();
 
   // Get related regulation data
-  const { data: regulationData, isLoading: regulationIsLoading } = useOne({
+  const { result: regulationData, query: {
+    isLoading: regulationIsLoading
+  } } = useOne({
     resource: "regulations",
     id: record?.regulationId || "",
     queryOptions: {
@@ -68,7 +72,7 @@ export const AwardsShow = () => {
     },
   });
 
-  const regulation = regulationData?.data;
+  const regulation = regulationData;
 
   // Handle status update
   const handleUpdateStatus = (newStatus: "approved" | "rejected") => {
@@ -294,7 +298,7 @@ export const AwardsShow = () => {
       <Row gutter={[16, 16]}>
         {/* Status Card */}
         <Col xs={24}>
-          <Card bordered={false}>
+          <Card variant="borderless">
             <Space size="large" align="center">
               {getStatusBadge(record?.status)}
               <Divider type="vertical" style={{ height: 36 }} />
@@ -329,7 +333,7 @@ export const AwardsShow = () => {
                 <span>Informasi Penghargaan</span>
               </Space>
             }
-            bordered={false}
+            variant="borderless"
           >
             {/* Regulation Information */}
             {regulationIsLoading ? (
@@ -421,7 +425,7 @@ export const AwardsShow = () => {
               </Space>
             }
             style={{ marginBottom: 16 }}
-            bordered={false}
+            variant="borderless"
           >
             {record?.studentClass ? (
               <>
@@ -466,7 +470,7 @@ export const AwardsShow = () => {
                 <span>Informasi Pengajuan & Persetujuan</span>
               </Space>
             }
-            bordered={false}
+            variant="borderless"
           >
             <Timeline
               items={[

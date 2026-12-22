@@ -106,7 +106,7 @@ export const ProfilePage: React.FC = () => {
                 <IdcardOutlined /> Informasi Guru (Admin)
               </Space>
             }
-            bordered={false}
+            variant="borderless"
             className="custom-card"
           >
             <Descriptions bordered column={1}>
@@ -144,7 +144,7 @@ export const ProfilePage: React.FC = () => {
                 <IdcardOutlined /> Informasi Guru
               </Space>
             }
-            bordered={false}
+            variant="borderless"
             className="custom-card"
           >
             <Descriptions bordered column={1}>
@@ -182,7 +182,7 @@ export const ProfilePage: React.FC = () => {
                 <BookOutlined /> Informasi Siswa
               </Space>
             }
-            bordered={false}
+            variant="borderless"
             className="custom-card"
           >
             <Descriptions bordered column={1}>
@@ -223,7 +223,7 @@ export const ProfilePage: React.FC = () => {
                   <TeamOutlined /> Informasi Orang Tua/Wali
                 </Space>
               }
-              bordered={false}
+              variant="borderless"
               className="custom-card"
             >
               <Descriptions bordered column={1}>
@@ -278,7 +278,7 @@ export const ProfilePage: React.FC = () => {
                     </Space>
                   }
                   style={{ marginTop: 20 }}
-                  bordered={false}
+                  variant="borderless"
                   className="custom-card"
                 >
                   {user.parent.studentParents.map((sp: any, index: any) => (
@@ -316,7 +316,7 @@ export const ProfilePage: React.FC = () => {
 
       default:
         return (
-          <Card bordered={false}>
+          <Card variant="borderless">
             <Text>Tidak ada informasi profil yang tersedia</Text>
           </Card>
         );
@@ -342,13 +342,13 @@ export const ProfilePage: React.FC = () => {
     <div style={{ padding: "24px" }}>
       <Card
         title={<Title level={3}>Profil Saya</Title>}
-        bordered={false}
+        variant="borderless"
         style={{ marginBottom: 24 }}
       >
         <Row gutter={[24, 24]}>
           {/* Account Details */}
           <Col xs={24} md={8}>
-            <Card bordered={false} className="user-info-card">
+            <Card variant="borderless" className="user-info-card">
               <div style={{ textAlign: "center", marginBottom: 24 }}>
                 <Avatar
                   size={100}

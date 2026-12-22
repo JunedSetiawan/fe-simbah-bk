@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, Modal, Steps, Typography, Popover, message } from "antd";
+import { Button, Modal, Steps, Typography, Popover } from "antd";
+import { message } from "@utils/antdStatic";
 import {
   AppstoreAddOutlined,
   InfoCircleOutlined,
@@ -10,7 +11,6 @@ import {
 } from "@ant-design/icons";
 
 const { Title, Paragraph, Text } = Typography;
-const { Step } = Steps;
 
 const InstallButton: React.FC = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<Event | null>(null);
@@ -61,20 +61,26 @@ const InstallButton: React.FC = () => {
 
   const SafariInstructionsContent = () => (
     <div>
-      <Steps direction="vertical" current={-1}>
-        <Step
-          title="Ketuk tombol Bagikan"
-          description="Cari ikon bagikan di menu bawah Safari (iOS) atau toolbar atas (macOS)"
-        />
-        <Step
-          title="Cari 'Tambah ke Layar Utama'"
-          description="Gulir ke bawah di menu bagikan untuk menemukan opsi ini"
-        />
-        <Step
-          title="Konfirmasi Instalasi"
-          description="Ketuk 'Tambah' di dialog konfirmasi"
-        />
-      </Steps>
+      <Steps
+        direction="vertical"
+        current={-1}
+        items={[
+          {
+            title: "Ketuk tombol Bagikan",
+            description:
+              "Cari ikon bagikan di menu bawah Safari (iOS) atau toolbar atas (macOS)",
+          },
+          {
+            title: "Cari 'Tambah ke Layar Utama'",
+            description:
+              "Gulir ke bawah di menu bagikan untuk menemukan opsi ini",
+          },
+          {
+            title: "Konfirmasi Instalasi",
+            description: "Ketuk 'Tambah' di dialog konfirmasi",
+          },
+        ]}
+      />
       <div style={{ marginTop: 16 }}>
         <Text type="secondary">
           Aplikasi akan muncul di layar utama Anda seperti aplikasi native

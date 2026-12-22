@@ -15,10 +15,14 @@ import {
   Collapse,
   List,
   Tooltip,
-  notification,
   Radio,
 } from "antd";
-import { useApiUrl, useCustom, useSelect } from "@refinedev/core";
+import { notification } from "@utils/antdStatic";
+import {
+  useApiUrl,
+} from "@refinedev/core";
+import { useSelect } from "@hooks/useCoreSelect";
+import { useCustom } from "@hooks/useCustom";
 import {
   FilterOutlined,
   FileTextOutlined,
@@ -126,7 +130,14 @@ export const ProblematicStudentsTab: React.FC<ProblematicStudentsTabProps> = ({
   }, [filterType, form]);
 
   // Fetch problematic students data
-  const { data, isLoading, refetch } = useCustom({
+  const {
+    query: {
+      isLoading,
+      refetch
+    },
+
+    result: data
+  } = useCustom({
     url: `${apiUrl}/violation/problematic/students`,
     method: "get",
     config: {

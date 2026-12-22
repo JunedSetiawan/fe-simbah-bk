@@ -3,12 +3,12 @@
 
 import React, { useState } from "react";
 import {
-  useCustom,
   useApiUrl,
-  useSelect,
   useGo,
   CanAccess,
 } from "@refinedev/core";
+import { useSelect } from "@hooks/useCoreSelect";
+import { useCustom } from "@hooks/useCustom";
 import { List, DateField } from "@refinedev/antd";
 import {
   Table,
@@ -96,9 +96,12 @@ export const ViolationSummaryClassList = () => {
 
   // Get class summary data
   const {
-    data: classSummaryData,
-    isLoading: classSummaryLoading,
-    refetch,
+    query: {
+      isLoading: classSummaryLoading,
+      refetch
+    },
+
+    result: classSummaryData
   } = useCustom({
     url: `${apiUrl}/violation-summary/class`,
     method: "get",
