@@ -56,7 +56,7 @@ import UnauthorizedPage from "@app/unauthorized";
 import { ProblematicStudentsTab } from "@components/ProblematicStudentsTab";
 
 // Register fonts for pdfMake
-pdfMake.vfs = pdfFonts.vfs;
+pdfMake.vfs = pdfFonts; // pdfmake >= 0.2.20 exports the vfs object directly
 
 const { Text } = Typography;
 

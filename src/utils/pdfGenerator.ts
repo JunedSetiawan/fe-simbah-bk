@@ -4,11 +4,11 @@ import { TDocumentDefinitions } from "pdfmake/interfaces";
 import dayjs from "dayjs";
 import "dayjs/locale/id"; // Import Indonesian locale
 // Register fonts for pdfMake
-pdfMake.vfs = pdfFonts.vfs;
+pdfMake.vfs = pdfFonts; // pdfmake >= 0.2.20 exports the vfs object directly
 
 // Register Indonesian locale for dayjs
 dayjs.locale("id");
-pdfMake.vfs = pdfFonts.vfs;
+pdfMake.vfs = pdfFonts; // pdfmake >= 0.2.20 exports the vfs object directly
 
 // Helper function to convert image to base64
 export const getBase64Image = (
