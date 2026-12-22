@@ -20,8 +20,8 @@ import dayjs from "dayjs";
 const { Title } = Typography;
 
 export const StudentCallsShow = () => {
-  const { queryResult } = useShow();
-  const { data, isLoading } = queryResult;
+  const { query } = useShow();
+  const { data, isLoading } = query;
 
   const record = data?.data;
 
@@ -59,7 +59,7 @@ export const StudentCallsShow = () => {
               <UserOutlined /> Informasi Siswa
             </Space>
           }
-          bordered={false}
+          variant="borderless"
         >
           <Descriptions column={{ xs: 1, sm: 1 }} bordered>
             <Descriptions.Item label="Nama Siswa">
@@ -83,7 +83,7 @@ export const StudentCallsShow = () => {
               <FileTextOutlined /> Detail Panggilan
             </Space>
           }
-          bordered={false}
+          variant="borderless"
         >
           <Descriptions column={{ xs: 1, sm: 2 }} bordered>
             <Descriptions.Item label="Tanggal & Waktu" span={2}>
@@ -104,7 +104,7 @@ export const StudentCallsShow = () => {
               <CalendarOutlined /> Informasi Sistem
             </Space>
           }
-          bordered={false}
+          variant="borderless"
         >
           <Descriptions column={{ xs: 1, sm: 2 }} bordered>
             <Descriptions.Item label="Dibuat Oleh">

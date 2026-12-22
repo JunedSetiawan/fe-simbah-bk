@@ -3,7 +3,11 @@
 import React, { useState, useEffect } from "react";
 import { Drawer, FloatButton, Radio } from "antd";
 import { FilterOutlined } from "@ant-design/icons";
-import { useApiUrl, useCustom, useSelect } from "@refinedev/core";
+import {
+  useApiUrl,
+} from "@refinedev/core";
+import { useSelect } from "@hooks/useCoreSelect";
+import { useCustom } from "@hooks/useCustom";
 import {
   Typography,
   Row,
@@ -49,7 +53,6 @@ import {
 } from "@ant-design/icons";
 
 const { Title, Text } = Typography;
-const { TabPane } = Tabs;
 const { RangePicker } = DatePicker;
 
 export const Dashboard = () => {
@@ -97,9 +100,12 @@ export const Dashboard = () => {
 
   // Fetch dashboard overview data
   const {
-    data: dashboardData,
-    isLoading: isLoadingDashboard,
-    refetch: refetchDashboard,
+    query: {
+      isLoading: isLoadingDashboard,
+      refetch: refetchDashboard
+    },
+
+    result: dashboardData
   } = useCustom({
     url: `${apiUrl}/dashboard`,
     method: "get",
@@ -113,9 +119,12 @@ export const Dashboard = () => {
 
   // Fetch module data based on active tab
   const {
-    data: moduleData,
-    isLoading: isLoadingModule,
-    refetch: refetchModule,
+    query: {
+      isLoading: isLoadingModule,
+      refetch: refetchModule
+    },
+
+    result: moduleData
   } = useCustom({
     url: `${apiUrl}/dashboard/module`,
     method: "get",
@@ -136,9 +145,12 @@ export const Dashboard = () => {
 
   // Fetch class stats when on class tab
   const {
-    data: classData,
-    isLoading: isLoadingClass,
-    refetch: refetchClass,
+    query: {
+      isLoading: isLoadingClass,
+      refetch: refetchClass
+    },
+
+    result: classData
   } = useCustom({
     url: `${apiUrl}/dashboard/class`,
     method: "get",
@@ -536,7 +548,7 @@ export const Dashboard = () => {
   //           | React.ReactElement<any, string | React.JSXElementConstructor<any>>
   //           | Iterable<React.ReactNode>
   //           | React.ReactPortal
-  //           | Promise<React.AwaitedReactNode>
+  //           | Promise<React.ReactNode>
   //           | null
   //           | undefined
   //       ) => <Tag color="red">{points}</Tag>,
@@ -555,7 +567,7 @@ export const Dashboard = () => {
   //           | React.ReactElement<any, string | React.JSXElementConstructor<any>>
   //           | Iterable<React.ReactNode>
   //           | React.ReactPortal
-  //           | Promise<React.AwaitedReactNode>
+  //           | Promise<React.ReactNode>
   //           | null
   //           | undefined
   //       ) => <Tag color="green">{points}</Tag>,
@@ -575,7 +587,7 @@ export const Dashboard = () => {
   //           | React.ReactElement<any, string | React.JSXElementConstructor<any>>
   //           | Iterable<React.ReactNode>
   //           | React.ReactPortal
-  //           | Promise<React.AwaitedReactNode>
+  //           | Promise<React.ReactNode>
   //           | null
   //           | undefined
   //       ) => <Tag color="orange">{points}</Tag>,
@@ -1173,20 +1185,7 @@ export const Dashboard = () => {
             dataIndex: "points",
             key: "points",
             render: (
-              points:
-                | string
-                | number
-                | bigint
-                | boolean
-                | React.ReactElement<
-                    any,
-                    string | React.JSXElementConstructor<any>
-                  >
-                | Iterable<React.ReactNode>
-                | React.ReactPortal
-                | Promise<React.AwaitedReactNode>
-                | null
-                | undefined
+              points: React.ReactNode
             ) => <Tag color="red">{points}</Tag>,
             sorter: (a: { points: number }, b: { points: number }) =>
               a.points - b.points,
@@ -1254,20 +1253,7 @@ export const Dashboard = () => {
             dataIndex: "points",
             key: "points",
             render: (
-              points:
-                | string
-                | number
-                | bigint
-                | boolean
-                | React.ReactElement<
-                    any,
-                    string | React.JSXElementConstructor<any>
-                  >
-                | Iterable<React.ReactNode>
-                | React.ReactPortal
-                | Promise<React.AwaitedReactNode>
-                | null
-                | undefined
+              points: React.ReactNode
             ) => <Tag color="green">{points}</Tag>,
             sorter: (a: { points: number }, b: { points: number }) =>
               a.points - b.points,
@@ -1432,20 +1418,7 @@ export const Dashboard = () => {
             dataIndex: "status",
             key: "status",
             render: (
-              status:
-                | string
-                | number
-                | bigint
-                | boolean
-                | React.ReactElement<
-                    any,
-                    string | React.JSXElementConstructor<any>
-                  >
-                | Iterable<React.ReactNode>
-                | React.ReactPortal
-                | Promise<React.AwaitedReactNode>
-                | null
-                | undefined
+              status: React.ReactNode
             ) => {
               let color = "default";
               switch (status) {
@@ -1511,19 +1484,7 @@ export const Dashboard = () => {
             dataIndex: "type",
             key: "type",
             render: (
-              type:
-                | string
-                | number
-                | bigint
-                | boolean
-                | React.ReactElement<
-                    any,
-                    string | React.JSXElementConstructor<any>
-                  >
-                | Iterable<React.ReactNode>
-                | Promise<React.AwaitedReactNode>
-                | null
-                | undefined
+              type: React.ReactNode
             ) => {
               return (
                 <Tag color={type === "Pelanggaran" ? "red" : "green"}>
@@ -1558,20 +1519,7 @@ export const Dashboard = () => {
             dataIndex: "point",
             key: "point",
             render: (
-              point:
-                | string
-                | number
-                | bigint
-                | boolean
-                | React.ReactElement<
-                    any,
-                    string | React.JSXElementConstructor<any>
-                  >
-                | Iterable<React.ReactNode>
-                | React.ReactPortal
-                | Promise<React.AwaitedReactNode>
-                | null
-                | undefined,
+              point: React.ReactNode,
               record: { type: string }
             ) => (
               <Tag color={record.type === "Pelanggaran" ? "red" : "green"}>
@@ -1837,18 +1785,17 @@ export const Dashboard = () => {
             onChange={setActiveTab}
             tabPosition="top"
             type="card"
-          >
-            <TabPane
-              tab={
-                <span>
-                  <TeamOutlined /> Ringkasan
-                </span>
-              }
-              key="overview"
-            >
-              {renderOverviewContent()}
-            </TabPane>
-            {/* <TabPane
+            items={[
+              {
+                key: "overview",
+                label: (
+                  <span>
+                    <TeamOutlined /> Ringkasan
+                  </span>
+                ),
+                children: <>{renderOverviewContent()}</>,
+              },
+              /* <TabPane
               tab={
                 <span>
                   <TeamOutlined /> Analitik Kelas
@@ -1857,58 +1804,54 @@ export const Dashboard = () => {
               key="class"
             >
               {renderClassContent()}
-            </TabPane> */}
-            <TabPane
-              tab={
-                <span>
-                  <AlertOutlined /> Pelanggaran
-                </span>
-              }
-              key="violation"
-            >
-              {renderModuleContent()}
-            </TabPane>
-            <TabPane
-              tab={
-                <span>
-                  <TrophyOutlined /> Penghargaan
-                </span>
-              }
-              key="award"
-            >
-              {renderModuleContent()}
-            </TabPane>
-            <TabPane
-              tab={
-                <span>
-                  <BookOutlined /> Konseling
-                </span>
-              }
-              key="counseling"
-            >
-              {renderModuleContent()}
-            </TabPane>
-            <TabPane
-              tab={
-                <span>
-                  <HomeOutlined /> Kunjungan Rumah
-                </span>
-              }
-              key="home_visit"
-            >
-              {renderModuleContent()}
-            </TabPane>
-            <TabPane
-              tab={
-                <span>
-                  <FileTextOutlined /> Peraturan
-                </span>
-              }
-              key="regulation"
-            >
-              {renderModuleContent()}
-            </TabPane>
-          </Tabs>
+            </TabPane> */
+              {
+                key: "violation",
+                label: (
+                  <span>
+                    <AlertOutlined /> Pelanggaran
+                  </span>
+                ),
+                children: <>{renderModuleContent()}</>,
+              },
+              {
+                key: "award",
+                label: (
+                  <span>
+                    <TrophyOutlined /> Penghargaan
+                  </span>
+                ),
+                children: <>{renderModuleContent()}</>,
+              },
+              {
+                key: "counseling",
+                label: (
+                  <span>
+                    <BookOutlined /> Konseling
+                  </span>
+                ),
+                children: <>{renderModuleContent()}</>,
+              },
+              {
+                key: "home_visit",
+                label: (
+                  <span>
+                    <HomeOutlined /> Kunjungan Rumah
+                  </span>
+                ),
+                children: <>{renderModuleContent()}</>,
+              },
+              {
+                key: "regulation",
+                label: (
+                  <span>
+                    <FileTextOutlined /> Peraturan
+                  </span>
+                ),
+                children: <>{renderModuleContent()}</>,
+              },
+            ]}
+          />
         </Col>
       </Row>
     </div>

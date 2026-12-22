@@ -2,8 +2,6 @@ import React, { useState } from "react";
 import {
   useForgotPassword,
   useLink,
-  useRouterContext,
-  useRouterType,
   useTranslate,
   ForgotPasswordFormTypes,
   ForgotPasswordPageProps,
@@ -34,15 +32,13 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordProps> = ({
   mutationVariables,
 }) => {
   const translate = useTranslate();
-  const routerType = useRouterType();
   const Link = useLink();
-  const { Link: LegacyLink } = useRouterContext();
 
-  const ActiveLink = routerType === "legacy" ? LegacyLink : Link;
+  const ActiveLink = Link;
 
   const [email, setEmail] = useState("");
 
-  const { mutate: forgotPassword, isLoading } =
+  const { mutate: forgotPassword, isPending: isLoading } =
     useForgotPassword<ForgotPasswordFormTypes>();
 
   const renderLink = (link: string, text?: string) => {

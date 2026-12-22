@@ -1,83 +1,54 @@
 "use client";
 
 import React, { useState } from "react";
-import { Create, useForm, getValueFromEvent, useSelect } from "@refinedev/antd";
+import {
+  Create,
+  useForm,
+  getValueFromEvent,
+} from "@refinedev/antd";
+import { useSelect } from "@hooks/useSelect";
 import {
   Form,
   Input,
   DatePicker,
   Select,
   Divider,
-  notification,
   Modal,
   Spin,
 } from "antd";
+import { notification } from "@utils/antdStatic";
 import dayjs from "dayjs";
 import {
   CanAccess,
   useApiUrl,
-  useCustom,
   useGetIdentity,
   useCreate,
   useNavigation,
 } from "@refinedev/core";
+import { useCustom } from "@hooks/useCustom";
 import { SelectProps } from "antd/lib";
 import UnauthorizedPage from "@app/unauthorized";
-import axios from "axios";
 
+import { sendWhatsApp } from "@utils/whatsapp";
 // WhatsApp Service for frontend - Fixed to properly handle scheduled messages
 const WhatsAppService = {
   async sendMessage(data: Record<string, any>) {
+    if (!data.target || !data.message) {
+      throw new Error("Missing required fields: target or message");
+    }
+    // Fonnte expects a Unix timestamp (seconds) for scheduled messages.
+    const schedule =
+      data.schedule && data.schedule !== "0"
+        ? Math.floor(new Date(data.schedule).getTime() / 1000)
+        : undefined;
     try {
-      // Convert data to proper format
-      const formData = new URLSearchParams();
-
-      // Ensure all required fields are present and not empty
-      if (!data.target || !data.message) {
-        throw new Error("Missing required fields: target or message");
-      }
-
-      // Add required fields
-      formData.append("target", data.target);
-      formData.append("message", data.message);
-
-      // Add optional fields if present
-      if (data.countryCode) {
-        formData.append("countryCode", data.countryCode);
-      }
-
-      // Handle scheduling differently - Fonnte API requires specific format
-      if (data.schedule && data.schedule !== "0") {
-        // Convert to Unix timestamp (seconds since epoch)
-        const scheduleTimestamp = Math.floor(
-          dayjs(data.schedule).valueOf() / 1000
-        );
-        formData.append("schedule", scheduleTimestamp.toString());
-
-        // Set delay (in seconds) if provided, otherwise default to 0
-        formData.append("delay", data.delay || "0");
-      }
-
-      const response = await axios.post(
-        "https://api.fonnte.com/send",
-        formData,
-        {
-          headers: {
-            Authorization: process.env.NEXT_PUBLIC_TOKEN_FONNTE_API,
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-        }
-      );
-
-      if (!response.data || !response.data.status) {
-        throw new Error(
-          `API Fonnte error: ${response.data?.reason || "Unknown error"}`
-        );
-      }
-
-      return response.data;
+      return await sendWhatsApp({
+        target: String(data.target),
+        message: String(data.message),
+        schedule,
+        delay: data.delay !== undefined ? Number(data.delay) : undefined,
+      });
     } catch (error: any) {
-      console.error("WhatsApp send error:", error);
       throw new Error(`Failed to send message: ${error.message}`);
     }
   },
@@ -129,7 +100,7 @@ interface StudentParent {
   student: Student;
 }
 
-export const HomeVisitsCreate = () => {
+const HomeVisitsCreateContent = () => {
   const { TextArea } = Input;
   const { list } = useNavigation();
   const { formProps, saveButtonProps } = useForm();
@@ -175,7 +146,11 @@ export const HomeVisitsCreate = () => {
   const [sendRemindersNow, setSendRemindersNow] = useState<boolean>(false);
 
   // Ambil daftar siswa ketika kelas dipilih
-  const { isLoading: isLoadingStudents } = useCustom<{ data: Student[] }>({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom<{ data: Student[] }>({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -209,7 +184,11 @@ export const HomeVisitsCreate = () => {
   });
 
   // Fetch parents when student is selected
-  const { isLoading: isLoadingParents } = useCustom<{ data: StudentParent[] }>({
+  const {
+    query: {
+      isLoading: isLoadingParents
+    }
+  } = useCustom<{ data: StudentParent[] }>({
     url: selectedStudentId
       ? `${apiUrl}/students/${selectedStudentId}/parents`
       : "",
@@ -619,7 +598,6 @@ export const HomeVisitsCreate = () => {
       description: visitData.description || "",
       involved: visitData.involvedPersons || "",
       teacher: teacherData.name || "",
-      phone: teacherData.phone || "",
       status: "pending",
     });
 
@@ -629,11 +607,7 @@ export const HomeVisitsCreate = () => {
   // Modify the sendWhatsAppReminders function
 
   return (
-    <CanAccess
-      resource="home-visits"
-      action="create"
-      fallback={<UnauthorizedPage />}
-    >
+    <>
       <Create
         saveButtonProps={{
           ...saveButtonProps,
@@ -805,6 +779,14 @@ export const HomeVisitsCreate = () => {
           </Modal>
         </Form>
       </Create>
-    </CanAccess>
+    </>
   );
 };
+
+// Check access before mounting the page, so the form created by useForm /
+// useTable is connected to its <Form> on the first render.
+export const HomeVisitsCreate = () => (
+  <CanAccess resource="home-visits" action="create" fallback={<UnauthorizedPage />}>
+    <HomeVisitsCreateContent />
+  </CanAccess>
+);

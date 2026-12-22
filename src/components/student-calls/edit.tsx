@@ -1,12 +1,20 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Edit, useForm, useSelect } from "@refinedev/antd";
-import { Form, Input, DatePicker, notification, Divider, Select } from "antd";
+import {
+  Edit,
+  useForm,
+} from "@refinedev/antd";
+import { useSelect } from "@hooks/useSelect";
+import { Form, Input, DatePicker, Divider, Select } from "antd";
+import { notification } from "@utils/antdStatic";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
-import { useApiUrl, useCustom } from "@refinedev/core";
+import {
+  useApiUrl,
+} from "@refinedev/core";
+import { useCustom } from "@hooks/useCustom";
 
 // Add dayjs plugins
 dayjs.extend(utc);
@@ -72,7 +80,11 @@ export const StudentCallsEdit = () => {
   }, [data, formProps.form, initialClassId]);
 
   // Fetch daftar siswa ketika kelas dipilih
-  const { isLoading: isLoadingStudents } = useCustom({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {

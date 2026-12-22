@@ -72,7 +72,7 @@ export const CounselingShow = () => {
       title={<Title level={3}>Detail Konseling</Title>}
     >
       {/* Header Section */}
-      <Card bordered={false} style={{ marginBottom: 24 }}>
+      <Card variant="borderless" style={{ marginBottom: 24 }}>
         <Row gutter={16}>
           <Col span={8}>
             <Space direction="vertical" size={8}>
@@ -138,7 +138,7 @@ export const CounselingShow = () => {
       </Card>
 
       {/* Detail Section */}
-      <Card bordered={false} style={{ marginBottom: 24 }}>
+      <Card variant="borderless" style={{ marginBottom: 24 }}>
         <Row gutter={16}>
           <Col span={12}>
             <Space direction="vertical" size={16}>
@@ -160,7 +160,7 @@ export const CounselingShow = () => {
       </Card>
 
       {/* Follow Up and Description */}
-      <Card bordered={false}>
+      <Card variant="borderless">
         <Row gutter={16}>
           <Col span={12}>
             <Space direction="vertical" size={16}>

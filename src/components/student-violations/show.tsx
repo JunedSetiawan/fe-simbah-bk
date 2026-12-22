@@ -2,7 +2,10 @@
 
 import React from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { useApiUrl, useCustom } from "@refinedev/core";
+import {
+  useApiUrl,
+} from "@refinedev/core";
+import { useCustom } from "@hooks/useCustom";
 import { Show, DateField } from "@refinedev/antd";
 import {
   Card,
@@ -34,7 +37,6 @@ import {
 } from "@ant-design/icons";
 
 const { Title, Text } = Typography;
-const { TabPane } = Tabs;
 
 export const StudentViolationsShow = () => {
   const params = useParams();
@@ -46,7 +48,14 @@ export const StudentViolationsShow = () => {
 
   const apiUrl = useApiUrl();
 
-  const { data, isLoading, isError } = useCustom({
+  const {
+    query: {
+      isLoading,
+      isError
+    },
+
+    result: data
+  } = useCustom({
     url: `${apiUrl}/violations/students/${studentId}/detail`,
     method: "get",
     config: {
@@ -174,7 +183,7 @@ export const StudentViolationsShow = () => {
         {/* Student Information Section */}
         <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
           <Col xs={24}>
-            <Card bordered={false} style={{ background: "#f9f9f9" }}>
+            <Card variant="borderless" style={{ background: "#f9f9f9" }}>
               <Row gutter={16} align="middle">
                 <Col xs={24} sm={4} md={3} lg={2}>
                   <Avatar
@@ -221,7 +230,7 @@ export const StudentViolationsShow = () => {
         {/* Points Summary Section */}
         <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
           <Col xs={24}>
-            <Card bordered={false} style={{ background: "#f0f2f5" }}>
+            <Card variant="borderless" style={{ background: "#f0f2f5" }}>
               <Row gutter={[16, 16]} justify="space-between">
                 {isSemesterView ? (
                   // Semester View with awards and net points
@@ -301,10 +310,10 @@ export const StudentViolationsShow = () => {
                           {totalViolationPoints >= 75
                             ? "Severe"
                             : totalViolationPoints >= 50
-                            ? "High"
-                            : totalViolationPoints >= 25
-                            ? "Medium"
-                            : "Low"}
+                              ? "High"
+                              : totalViolationPoints >= 25
+                                ? "Medium"
+                                : "Low"}
                         </Tag>
                       </div>
                     </Col>
@@ -317,42 +326,52 @@ export const StudentViolationsShow = () => {
 
         {/* Table Section - Use tabs for semester view */}
         {isSemesterView ? (
-          <Tabs defaultActiveKey="violations" type="card">
-            <TabPane
-              tab={
-                <span>
-                  <WarningOutlined /> Pelanggaran ({totalViolations})
-                </span>
-              }
-              key="violations"
-            >
-              {violations.length > 0 ? (
-                <ViolationTable
-                  violations={violations}
-                  getCategoryColor={getCategoryColor}
-                />
-              ) : (
-                <Empty description="Tidak ada data pelanggaran untuk periode ini" />
-              )}
-            </TabPane>
-            <TabPane
-              tab={
-                <span>
-                  <TrophyOutlined /> Penghargaan ({totalAwards})
-                </span>
-              }
-              key="awards"
-            >
-              {awards.length > 0 ? (
-                <AwardTable
-                  awards={awards}
-                  getCategoryColor={getCategoryColor}
-                />
-              ) : (
-                <Empty description="Tidak ada data penghargaan untuk periode ini" />
-              )}
-            </TabPane>
-          </Tabs>
+          <Tabs
+            defaultActiveKey="violations"
+            type="card"
+            items={[
+              {
+                key: "violations",
+                label: (
+                  <span>
+                    <WarningOutlined /> Pelanggaran ({totalViolations})
+                  </span>
+                ),
+                children: (
+                  <>
+                    {violations.length > 0 ? (
+                      <ViolationTable
+                        violations={violations}
+                        getCategoryColor={getCategoryColor}
+                      />
+                    ) : (
+                      <Empty description="Tidak ada data pelanggaran untuk periode ini" />
+                    )}
+                  </>
+                ),
+              },
+              {
+                key: "awards",
+                label: (
+                  <span>
+                    <TrophyOutlined /> Penghargaan ({totalAwards})
+                  </span>
+                ),
+                children: (
+                  <>
+                    {awards.length > 0 ? (
+                      <AwardTable
+                        awards={awards}
+                        getCategoryColor={getCategoryColor}
+                      />
+                    ) : (
+                      <Empty description="Tidak ada data penghargaan untuk periode ini" />
+                    )}
+                  </>
+                ),
+              },
+            ]}
+          />
         ) : (
           <>
             <Divider orientation="left">Rekord Pelanggaran</Divider>

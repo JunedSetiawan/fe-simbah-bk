@@ -1,21 +1,29 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Edit, useForm, useSelect } from "@refinedev/antd";
+import {
+  Edit,
+  useForm,
+} from "@refinedev/antd";
+import { useSelect } from "@hooks/useSelect";
 import {
   Form,
   Input,
   DatePicker,
-  notification,
   Select,
   Divider,
   Radio,
 } from "antd";
+import { notification } from "@utils/antdStatic";
 import dayjs from "dayjs";
-import { CanAccess, useApiUrl, useCustom } from "@refinedev/core";
+import {
+  CanAccess,
+  useApiUrl,
+} from "@refinedev/core";
+import { useCustom } from "@hooks/useCustom";
 import UnauthorizedPage from "@app/unauthorized";
 
-export const CounselingsEdit = () => {
+const CounselingsEditContent = () => {
   const { TextArea } = Input;
   const { formProps, saveButtonProps, query } = useForm({
     meta: {
@@ -101,7 +109,11 @@ export const CounselingsEdit = () => {
   }, [data, formProps.form, initialClassId]);
 
   // Fetch daftar siswa ketika kelas dipilih
-  const { isLoading: isLoadingStudents } = useCustom({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -160,11 +172,7 @@ export const CounselingsEdit = () => {
   };
 
   return (
-    <CanAccess
-      resource="counselings"
-      action="edit"
-      fallback={<UnauthorizedPage />}
-    >
+    <>
       <Edit saveButtonProps={saveButtonProps} mutationMode="pessimistic">
         <Form {...formProps} layout="vertical">
           <Form.Item
@@ -278,6 +286,14 @@ export const CounselingsEdit = () => {
           </Form.Item>
         </Form>
       </Edit>
-    </CanAccess>
+    </>
   );
 };
+
+// Check access before mounting the page, so the form created by useForm /
+// useTable is connected to its <Form> on the first render.
+export const CounselingsEdit = () => (
+  <CanAccess resource="counselings" action="edit" fallback={<UnauthorizedPage />}>
+    <CounselingsEditContent />
+  </CanAccess>
+);

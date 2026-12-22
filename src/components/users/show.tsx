@@ -70,7 +70,7 @@ export const UserShow = () => {
                 <IdcardOutlined /> Informasi Guru (Admin)
               </Space>
             }
-            bordered={false}
+            variant="borderless"
             className="custom-card"
           >
             <Descriptions bordered column={1}>
@@ -119,7 +119,7 @@ export const UserShow = () => {
                 <IdcardOutlined /> Informasi Guru
               </Space>
             }
-            bordered={false}
+            variant="borderless"
             className="custom-card"
           >
             <Descriptions bordered column={1}>
@@ -167,7 +167,7 @@ export const UserShow = () => {
                 <BookOutlined /> Informasi Siswa
               </Space>
             }
-            bordered={false}
+            variant="borderless"
             className="custom-card"
           >
             <Descriptions bordered column={1}>
@@ -206,7 +206,7 @@ export const UserShow = () => {
                   <TeamOutlined /> Informasi Orang Tua/Wali
                 </Space>
               }
-              bordered={false}
+              variant="borderless"
               className="custom-card"
             >
               <Descriptions bordered column={1}>
@@ -261,7 +261,7 @@ export const UserShow = () => {
                     </Space>
                   }
                   style={{ marginTop: 20 }}
-                  bordered={false}
+                  variant="borderless"
                   className="custom-card"
                 >
                   {record.parent.studentParents.map((sp: any, index: any) => (
@@ -299,7 +299,7 @@ export const UserShow = () => {
 
       default:
         return (
-          <Card bordered={false}>
+          <Card variant="borderless">
             <Text>Tidak ada informasi profil yang tersedia</Text>
           </Card>
         );
@@ -312,7 +312,7 @@ export const UserShow = () => {
         <Row gutter={[24, 24]}>
           {/* Account Details */}
           <Col xs={24} md={8}>
-            <Card bordered={false} className="user-info-card">
+            <Card variant="borderless" className="user-info-card">
               <div style={{ textAlign: "center", marginBottom: 24 }}>
                 <Avatar
                   size={100}

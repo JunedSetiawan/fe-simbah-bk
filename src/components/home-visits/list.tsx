@@ -5,11 +5,11 @@ import {
   BaseRecord,
   CanAccess,
   useApiUrl,
-  useCustom,
   useCustomMutation,
   useNavigation,
-  useSelect,
 } from "@refinedev/core";
+import { useSelect } from "@hooks/useCoreSelect";
+import { useCustom } from "@hooks/useCustom";
 import {
   useTable,
   List,
@@ -33,9 +33,9 @@ import {
   Row,
   Col,
   Select,
-  notification,
   Alert,
 } from "antd";
+import { notification } from "@utils/antdStatic";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
@@ -61,7 +61,6 @@ const TIMEZONE = "Asia/Jakarta";
 const { Paragraph, Text } = Typography;
 
 export const HomeVisitsList = () => {
-  const { replace } = useNavigation();
   const apiUrl = useApiUrl();
 
   // References to store refetch functions
@@ -232,7 +231,7 @@ export const HomeVisitsList = () => {
       }
       headerButtons={({ defaultButtons }) => <>{defaultButtons}</>}
     >
-      <Card bordered={false}>
+      <Card variant="borderless">
         <Tabs
           defaultActiveKey="pending"
           items={tabs}
@@ -244,7 +243,7 @@ export const HomeVisitsList = () => {
 };
 
 // Separate component for each visit table
-const VisitTable = ({
+const VisitTableContent = ({
   status,
   tableProps,
   formatDate,
@@ -252,40 +251,18 @@ const VisitTable = ({
   registerRefetch,
   refetchTables,
 }: any) => {
-  const [filters, setFilters] = useState({
-    classId: undefined,
-    studentId: undefined,
-  });
 
   const {
+    searchFormProps,
     tableProps: filteredTableProps,
-    tableQuery: { refetch, data },
+    tableQuery: {
+      refetch,
+      data
+    },
   } = useTable({
     syncWithLocation: true,
     filters: {
-      initial: [
-        {
-          field: "studentClasses.class.id",
-          operator: "eq",
-          value: filters.classId,
-        },
-        {
-          field: "studentClasses.user.student.id",
-          operator: "eq",
-          value: filters.studentId,
-        },
-      ],
       permanent: [
-        {
-          field: "studentClasses.class.id",
-          operator: "eq",
-          value: filters.classId,
-        },
-        {
-          field: "studentClasses.user.student.id",
-          operator: "eq",
-          value: filters.studentId,
-        },
         {
           field: "status",
           operator: "eq",
@@ -293,7 +270,21 @@ const VisitTable = ({
         },
       ],
     },
+    // Filters come from the search form (searchFormProps).
+    onSearch: (values: any) => [
+      {
+        field: "studentClasses.class.id",
+        operator: "eq",
+        value: values.classId,
+      },
+      {
+        field: "studentClasses.user.student.id",
+        operator: "eq",
+        value: values.studentId,
+      },
+    ],
   });
+  const form = searchFormProps.form!;
 
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [students, setStudents] = useState<any[]>([]);
@@ -307,7 +298,11 @@ const VisitTable = ({
   });
 
   // Fetch students when class is selected
-  const { isLoading: isLoadingStudents } = useCustom<{ data: any[] }>({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom<{ data: any[] }>({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -353,30 +348,10 @@ const VisitTable = ({
         }))
       : [];
 
-  // Form instance for the filter form
-  const [form] = Form.useForm();
-
   // Handle class selection
   const handleClassChange = (value: any) => {
     setSelectedClassId(value);
     form.setFieldsValue({ studentId: undefined }); // Reset student when class changes
-  };
-
-  // Handle search button click
-  const handleSearch = (values: {
-    classId: any;
-    studentId: any;
-    serviceField: any;
-    serviceType: any;
-  }) => {
-    // Update filters
-    setFilters({
-      classId: values.classId,
-      studentId: values.studentId,
-    });
-
-    // // Trigger table refresh
-    // searchFormProps.form?.submit();
   };
 
   // Handle reset button click
@@ -384,13 +359,8 @@ const VisitTable = ({
     form.resetFields();
     setSelectedClassId(null);
     setStudents([]);
-    setFilters({
-      classId: undefined,
-      studentId: undefined,
-    });
-
-    // Trigger table refresh
-    // searchFormProps.form?.submit();
+    // Re-run the search with the cleared form.
+    form.submit();
   };
 
   // Register this table's refetch function
@@ -408,7 +378,9 @@ const VisitTable = ({
   }, [refetch, status, registerRefetch]);
 
   const { list, show, edit } = useNavigation();
-  const { mutate: cancelVisit, isLoading: cancelLoading } = useCustomMutation();
+  const { mutate: cancelVisit, mutation: {
+    isPending: cancelLoading
+  } } = useCustomMutation();
 
   const handleCancelVisit = (id: number) => {
     cancelVisit(
@@ -445,11 +417,7 @@ const VisitTable = ({
   };
 
   return (
-    <CanAccess
-      resource="home-visits"
-      action="list"
-      fallback={<UnauthorizedPage />}
-    >
+    <>
       {/* Filter Form */}
       <Card
         style={{ marginBottom: 16 }}
@@ -460,7 +428,7 @@ const VisitTable = ({
           </Space>
         }
       >
-        <Form form={form} layout="vertical" onFinish={handleSearch}>
+        <Form {...searchFormProps} layout="vertical">
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={12} md={6}>
               <Form.Item name="classId" label="Kelas">
@@ -737,6 +705,19 @@ const VisitTable = ({
           }}
         />
       </Table>
-    </CanAccess>
+    </>
   );
 };
+
+// Check access before mounting the table, so useTable's search form is
+// connected to its <Form> on the first render.
+const VisitTable = (props: any) => (
+  <CanAccess
+    resource="home-visits"
+    action="list"
+    fallback={<UnauthorizedPage />}
+  >
+    <VisitTableContent {...props} />
+  </CanAccess>
+);
+

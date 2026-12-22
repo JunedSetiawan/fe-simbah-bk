@@ -51,7 +51,7 @@ export const dataProvider = (
   getList: async ({ resource, pagination, filters, sorters, meta }) => {
     const url = `${apiUrl}/${resource}`;
 
-    const { current = 1, pageSize = 10, mode = "server" } = pagination ?? {};
+    const { currentPage: current = 1, pageSize = 10, mode = "server" } = pagination ?? {};
 
     const { headers: headersFromMeta, method } = meta ?? {};
     const requestMethod = (method as MethodTypes) ?? "get";
@@ -78,8 +78,10 @@ export const dataProvider = (
     }
 
     const combinedQuery = { ...query, ...queryFilters };
+    // Some resources already carry a query string (e.g. "regulations?type=X").
+    const separator = url.includes("?") ? "&" : "?";
     const urlWithQuery = Object.keys(combinedQuery).length
-      ? `${url}?${stringify(combinedQuery)}`
+      ? `${url}${separator}${stringify(combinedQuery)}`
       : url;
 
     const { data, headers } = await httpClient[requestMethod](urlWithQuery, {

@@ -6,7 +6,7 @@ import { Form, Input, Select } from "antd";
 import { CanAccess } from "@refinedev/core";
 import UnauthorizedPage from "@app/unauthorized";
 
-export const RegulationCreate = () => {
+const RegulationCreateContent = () => {
   const { TextArea } = Input;
   const { formProps, saveButtonProps } = useForm();
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -86,11 +86,7 @@ export const RegulationCreate = () => {
   };
 
   return (
-    <CanAccess
-      resource="regulations"
-      action="create"
-      fallback={<UnauthorizedPage />}
-    >
+    <>
       <Create saveButtonProps={saveButtonProps}>
         <Form {...formProps} layout="vertical">
           <Form.Item
@@ -223,6 +219,14 @@ export const RegulationCreate = () => {
           </Form.Item>
         </Form>
       </Create>
-    </CanAccess>
+    </>
   );
 };
+
+// Check access before mounting the page, so the form created by useForm /
+// useTable is connected to its <Form> on the first render.
+export const RegulationCreate = () => (
+  <CanAccess resource="regulations" action="create" fallback={<UnauthorizedPage />}>
+    <RegulationCreateContent />
+  </CanAccess>
+);

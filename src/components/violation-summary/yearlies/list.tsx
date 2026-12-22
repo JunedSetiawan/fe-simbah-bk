@@ -2,7 +2,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { useCustom, useApiUrl, useSelect, CanAccess } from "@refinedev/core";
+import {
+  useApiUrl,
+  CanAccess,
+} from "@refinedev/core";
+import { useSelect } from "@hooks/useCoreSelect";
+import { useCustom } from "@hooks/useCustom";
 import { List, DateField } from "@refinedev/antd";
 import {
   Table,
@@ -19,9 +24,9 @@ import {
   Divider,
   Descriptions,
   Statistic,
-  notification,
   Empty,
 } from "antd";
+import { notification } from "@utils/antdStatic";
 import {
   ArrowDownOutlined,
   ArrowUpOutlined,
@@ -62,7 +67,11 @@ export const ViolationSummaryYearlyList = () => {
     optionValue: "id",
   });
 
-  const { isLoading: isLoadingStudents } = useCustom<{ data: Student[] }>({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom<{ data: Student[] }>({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -133,9 +142,12 @@ export const ViolationSummaryYearlyList = () => {
 
   // Get yearly summary data
   const {
-    data: yearlySummaryData,
-    isLoading: yearlySummaryLoading,
-    refetch,
+    query: {
+      isLoading: yearlySummaryLoading,
+      refetch
+    },
+
+    result: yearlySummaryData
   } = useCustom({
     url: `${apiUrl}/violation-summary/yearly`,
     method: "get",

@@ -1,12 +1,21 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Edit, useForm, useSelect } from "@refinedev/antd";
-import { Form, Input, Select, notification, SelectProps, Divider } from "antd";
-import { CanAccess, useApiUrl, useCustom } from "@refinedev/core";
+import {
+  Edit,
+  useForm,
+} from "@refinedev/antd";
+import { useSelect } from "@hooks/useSelect";
+import { Form, Input, Select, SelectProps, Divider } from "antd";
+import { notification } from "@utils/antdStatic";
+import {
+  CanAccess,
+  useApiUrl,
+} from "@refinedev/core";
+import { useCustom } from "@hooks/useCustom";
 import UnauthorizedPage from "@app/unauthorized";
 
-export const ViolationsEdit = () => {
+const ViolationsEditContent = () => {
   const { TextArea } = Input;
   const { formProps, saveButtonProps, query } = useForm({
     meta: {
@@ -70,7 +79,11 @@ export const ViolationsEdit = () => {
   }, [data, formProps.form, initialClassId]);
 
   // Fetch daftar siswa ketika kelas dipilih
-  const { isLoading: isLoadingStudents } = useCustom({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -129,11 +142,7 @@ export const ViolationsEdit = () => {
   };
 
   return (
-    <CanAccess
-      resource="violations"
-      action="edit"
-      fallback={<UnauthorizedPage />}
-    >
+    <>
       <Edit saveButtonProps={saveButtonProps} mutationMode="pessimistic">
         <Form {...formProps} layout="vertical">
           <Form.Item
@@ -184,6 +193,14 @@ export const ViolationsEdit = () => {
           </Form.Item>
         </Form>
       </Edit>
-    </CanAccess>
+    </>
   );
 };
+
+// Check access before mounting the page, so the form created by useForm /
+// useTable is connected to its <Form> on the first render.
+export const ViolationsEdit = () => (
+  <CanAccess resource="violations" action="edit" fallback={<UnauthorizedPage />}>
+    <ViolationsEditContent />
+  </CanAccess>
+);

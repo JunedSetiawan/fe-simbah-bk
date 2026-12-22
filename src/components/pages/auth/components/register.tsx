@@ -2,8 +2,6 @@ import React, { useState } from "react";
 import {
   useLink,
   useRegister,
-  useRouterContext,
-  useRouterType,
   useTranslate,
   useActiveAuthProvider,
   RegisterPageProps,
@@ -35,11 +33,9 @@ export const RegisterPage: React.FC<RegisterProps> = ({
   hideForm,
   mutationVariables,
 }) => {
-  const routerType = useRouterType();
   const Link = useLink();
-  const { Link: LegacyLink } = useRouterContext();
 
-  const ActiveLink = routerType === "legacy" ? LegacyLink : Link;
+  const ActiveLink = Link;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -47,9 +43,7 @@ export const RegisterPage: React.FC<RegisterProps> = ({
   const translate = useTranslate();
 
   const authProvider = useActiveAuthProvider();
-  const { mutate: register, isLoading } = useRegister({
-    v3LegacyAuthProviderCompatible: Boolean(authProvider?.isLegacy),
-  });
+  const { mutate: register, isPending: isLoading } = useRegister();
 
   const renderLink = (link: string, text?: string) => {
     return <ActiveLink to={link}>{text}</ActiveLink>;

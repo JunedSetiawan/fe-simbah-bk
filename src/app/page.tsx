@@ -6,7 +6,7 @@ import { Pagination } from "swiper/modules";
 import "swiper/css/bundle";
 import "swiper/css/pagination";
 import "swiper/css/effect-cards";
-import { Card, Button, notification, Badge, FloatButton } from "antd";
+import { Card, Button, Badge, FloatButton } from "antd";
 import {
   MessageOutlined,
   NotificationOutlined,
@@ -109,8 +109,8 @@ export default function IndexPage() {
             <div className="px-6 m-auto max-w-6xl 2xl:px-0">
               <div className="flex flex-wrap items-center justify-between py-2 sm:py-4">
                 <div className="w-full items-center flex justify-between lg:w-auto">
-                  <a
-                    href="/"
+                  <Link
+                    to="/"
                     aria-label="tailus logo"
                     className="flex items-center gap-2"
                   >
@@ -120,7 +120,7 @@ export default function IndexPage() {
                       style={{ height: "36px", width: "auto" }}
                     />
                     <span>SI - PEKA</span>
-                  </a>
+                  </Link>
                   <div className="flex lg:hidden">
                     <button
                       aria-label="hamburger"

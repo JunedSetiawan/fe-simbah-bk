@@ -3,7 +3,6 @@ import {
   useMenu,
   useLink,
   useLogout,
-  useRouterType,
   useWarnAboutChange,
   useTranslate,
   CanAccess,
@@ -24,7 +23,6 @@ import {
 export const MobileBottomNavbar: React.FC = () => {
   const { menuItems } = useMenu();
   const Link = useLink();
-  const routerType = useRouterType();
   const { warnWhen, setWarnWhen } = useWarnAboutChange();
   const translate = useTranslate();
   const { mutate: mutateLogout } = useLogout();

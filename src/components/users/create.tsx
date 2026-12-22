@@ -1,13 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
-import { Create, useForm, useSelect } from "@refinedev/antd";
-import { Divider, Form, Input, Select, notification } from "antd";
-import { useCustom, useApiUrl, CanAccess } from "@refinedev/core";
+import {
+  Create,
+  useForm,
+} from "@refinedev/antd";
+import { useSelect } from "@hooks/useSelect";
+import { Divider, Form, Input, Select } from "antd";
+import { notification } from "@utils/antdStatic";
+import {
+  useApiUrl,
+  CanAccess,
+} from "@refinedev/core";
+import { useCustom } from "@hooks/useCustom";
 import type { SelectProps } from "antd/es/select";
 import UnauthorizedPage from "@app/unauthorized";
 
-export const UserCreate = () => {
+const UserCreateContent = () => {
   const { formProps, saveButtonProps } = useForm();
   const apiUrl = useApiUrl();
 
@@ -41,7 +50,11 @@ export const UserCreate = () => {
   const [students, setStudents] = useState<Student[]>([]);
 
   // Fetch students when class is selected
-  const { isLoading: isLoadingStudents } = useCustom<{ data: Student[] }>({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom<{ data: Student[] }>({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -114,7 +127,7 @@ export const UserCreate = () => {
   };
 
   return (
-    <CanAccess resource="users" action="create" fallback={<UnauthorizedPage />}>
+    <>
       <Create saveButtonProps={saveButtonProps}>
         <Form {...formProps} layout="vertical">
           <Form.Item
@@ -481,6 +494,14 @@ export const UserCreate = () => {
           )}
         </Form>
       </Create>
-    </CanAccess>
+    </>
   );
 };
+
+// Check access before mounting the page, so the form created by useForm /
+// useTable is connected to its <Form> on the first render.
+export const UserCreate = () => (
+  <CanAccess resource="users" action="create" fallback={<UnauthorizedPage />}>
+    <UserCreateContent />
+  </CanAccess>
+);

@@ -1,22 +1,30 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Edit, useForm, useSelect } from "@refinedev/antd";
+import {
+  Edit,
+  useForm,
+} from "@refinedev/antd";
+import { useSelect } from "@hooks/useSelect";
 import {
   Form,
   Input,
   Select,
   Upload,
   Button,
-  notification,
   Divider,
 } from "antd";
+import { notification } from "@utils/antdStatic";
 import { UploadOutlined } from "@ant-design/icons";
-import { CanAccess, useApiUrl, useCustom } from "@refinedev/core";
+import {
+  CanAccess,
+  useApiUrl,
+} from "@refinedev/core";
+import { useCustom } from "@hooks/useCustom";
 import type { UploadFile } from "antd/lib";
 import UnauthorizedPage from "@app/unauthorized";
 
-export const AwardsEdit = () => {
+const AwardsEditContent = () => {
   const { TextArea } = Input;
   const apiUrl = useApiUrl();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
@@ -94,7 +102,11 @@ export const AwardsEdit = () => {
     }
   }, [data, formProps.form, apiUrl, initialClassId]);
 
-  const { isLoading: isLoadingStudents } = useCustom({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -199,7 +211,7 @@ export const AwardsEdit = () => {
   };
 
   return (
-    <CanAccess resource="awards" action="edit" fallback={<UnauthorizedPage />}>
+    <>
       <Edit saveButtonProps={saveButtonProps} mutationMode="pessimistic">
         <Form {...formProps} onFinish={onFinish} layout="vertical">
           <h1>Pilih Siswa</h1>
@@ -288,6 +300,14 @@ export const AwardsEdit = () => {
           </div>
         </Form>
       </Edit>
-    </CanAccess>
+    </>
   );
 };
+
+// Check access before mounting the page, so the form created by useForm /
+// useTable is connected to its <Form> on the first render.
+export const AwardsEdit = () => (
+  <CanAccess resource="awards" action="edit" fallback={<UnauthorizedPage />}>
+    <AwardsEditContent />
+  </CanAccess>
+);

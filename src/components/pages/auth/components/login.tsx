@@ -3,8 +3,6 @@ import {
   useActiveAuthProvider,
   useLink,
   useLogin,
-  useRouterContext,
-  useRouterType,
   useTranslate,
   // LoginFormTypes,
   LoginPageProps,
@@ -40,13 +38,11 @@ export const LoginPage: React.FC<LoginProps> = ({
   mutationVariables,
 }) => {
   const { useToken } = theme;
-  const routerType = useRouterType();
   const Link = useLink();
   const [form] = Form.useForm();
   const { token } = useToken();
-  const { Link: LegacyLink } = useRouterContext();
 
-  const ActiveLink = routerType === "legacy" ? LegacyLink : Link;
+  const ActiveLink = Link;
 
   const [formValues, setFormValues] = useState({
     username: "",
@@ -63,9 +59,7 @@ export const LoginPage: React.FC<LoginProps> = ({
   const translate = useTranslate();
 
   const authProvider = useActiveAuthProvider();
-  const { mutate: login, isLoading } = useLogin<LoginFormTypes>({
-    v3LegacyAuthProviderCompatible: Boolean(authProvider?.isLegacy),
-  });
+  const { mutate: login, isPending: isLoading } = useLogin<LoginFormTypes>();
 
   const onFinish = (values: any) => {
     login({

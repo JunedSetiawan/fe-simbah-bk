@@ -14,13 +14,17 @@ import {
   Modal,
   Form,
   Input,
-  message,
   Alert,
   Descriptions,
   Timeline,
   Spin,
 } from "antd";
-import { useApiUrl, useCustomMutation, useCustom } from "@refinedev/core";
+import { message, modal } from "@utils/antdStatic";
+import {
+  useApiUrl,
+  useCustomMutation,
+} from "@refinedev/core";
+import { useCustom } from "@hooks/useCustom";
 import {
   UserOutlined,
   HomeOutlined,
@@ -37,7 +41,6 @@ import { useSearchParams } from "next/navigation";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
-import axios from "axios";
 
 // Initialize dayjs plugins
 dayjs.extend(utc);
@@ -47,55 +50,11 @@ const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
 
 // WhatsApp Service for notifications
-const WhatsAppService = {
-  async sendImmediateMessage(phone: any, messageText: string) {
-    try {
-      // Convert data to proper format
-      const formData = new URLSearchParams();
-
-      // Ensure all required fields are present and not empty
-      if (!phone || !messageText) {
-        throw new Error("Missing required fields: target or message");
-      }
-
-      // Add required fields
-      formData.append("target", phone);
-      formData.append("message", messageText);
-      formData.append("countryCode", "62");
-      formData.append("delay", "5");
-
-      const response = await axios.post(
-        "https://api.fonnte.com/send",
-        formData,
-        {
-          headers: {
-            Authorization: process.env.NEXT_PUBLIC_TOKEN_FONNTE_API,
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-        }
-      );
-
-      if (!response.data || !response.data.status) {
-        throw new Error(
-          `API Fonnte error: ${response.data?.reason || "Unknown error"}`
-        );
-      }
-
-      return response.data;
-    } catch (error) {
-      console.error("WhatsApp send error:", error);
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
-      throw new Error(`Failed to send message: ${errorMessage}`);
-    }
-  },
-};
 
 export const HomeVisitApproval = () => {
   const [form] = Form.useForm();
   const searchParams = useSearchParams();
   const [rejectModalVisible, setRejectModalVisible] = useState(false);
-  const [sendingNotification, setSendingNotification] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -110,16 +69,18 @@ export const HomeVisitApproval = () => {
   const description = searchParams.get("description");
   const involvedPersons = searchParams.get("involved");
   const teacherName = searchParams.get("teacher");
-  const teacherPhone = searchParams.get("phone");
 
   const apiUrl = useApiUrl();
 
   // Fetch the actual status from backend
   const {
-    data: visitData,
-    isLoading: isLoadingVisit,
-    isError: isErrorVisit,
-    error: visitError,
+    query: {
+      isLoading: isLoadingVisit,
+      isError: isErrorVisit,
+      error: visitError
+    },
+
+    result: visitData
   } = useCustom({
     url: `${apiUrl}/home-visits/${visitId}/approval/show`,
     method: "get",
@@ -138,10 +99,14 @@ export const HomeVisitApproval = () => {
   });
 
   // Custom mutation for approving home visit
-  const { mutate: approveVisit, isLoading: isApproving } = useCustomMutation();
+  const { mutate: approveVisit, mutation: {
+    isPending: isApproving
+  } } = useCustomMutation();
 
   // Custom mutation for rejecting home visit
-  const { mutate: rejectVisit, isLoading: isRejecting } = useCustomMutation();
+  const { mutate: rejectVisit, mutation: {
+    isPending: isRejecting
+  } } = useCustomMutation();
 
   useEffect(() => {
     // Validate that required parameters are present
@@ -161,79 +126,14 @@ export const HomeVisitApproval = () => {
     setRejectModalVisible(true);
   };
 
-  const sendApprovalNotification = async () => {
-    if (!teacherPhone) {
-      message.warning(
-        "Nomor telepon guru tidak ditemukan untuk mengirim notifikasi."
-      );
-      return false;
-    }
-
-    try {
-      setSendingNotification(true);
-
-      const detailUrl = `${window.location.origin}/home-visits/show/${visitId}`;
-
-      const messageText =
-        `Halo ${teacherName || "Guru"},\n\n` +
-        `Persetujuan kunjungan rumah untuk siswa ${studentName} pada ${formatDate(
-          visitDate
-        )} telah DISETUJUI oleh orang tua/wali siswa.\n\n` +
-        `Anda dapat melanjutkan dengan jadwal kunjungan sesuai rencana.\n\n` +
-        `Untuk detail selengkapnya silakan kunjungi: ${detailUrl}`;
-
-      await WhatsAppService.sendImmediateMessage(teacherPhone, messageText);
-
-      setSendingNotification(false);
-      return true;
-    } catch (error) {
-      console.error("Failed to send WhatsApp notification:", error);
-      message.error(
-        `Gagal mengirim notifikasi WhatsApp: ${
-          error instanceof Error ? error.message : String(error)
-        }`
-      );
-      setSendingNotification(false);
-      return false;
+  // The backend notifies the teacher by WhatsApp when the parent decides.
+  const warnIfTeacherNotNotified = (notification?: { sent?: boolean }) => {
+    if (notification && notification.sent === false) {
+      message.warning("Notifikasi WhatsApp ke guru gagal dikirim.");
     }
   };
 
-  const sendTeacherNotification = async (reason: any) => {
-    if (!teacherPhone) {
-      message.warning(
-        "Nomor telepon guru tidak ditemukan untuk mengirim notifikasi."
-      );
-      return false;
-    }
 
-    try {
-      setSendingNotification(true);
-
-      const detailUrl = `${window.location.origin}/home-visits/show/${visitId}`;
-
-      const messageText =
-        `Halo ${teacherName || "Guru"},\n\n` +
-        `Persetujuan kunjungan rumah untuk siswa ${studentName} pada ${formatDate(
-          visitDate
-        )} telah DITOLAK oleh orang tua/wali siswa.\n\n` +
-        `Alasan penolakan: "${reason}"\n\n` +
-        `Untuk detail selengkapnya silakan kunjungi: ${detailUrl}`;
-
-      await WhatsAppService.sendImmediateMessage(teacherPhone, messageText);
-
-      setSendingNotification(false);
-      return true;
-    } catch (error) {
-      console.error("Failed to send WhatsApp notification:", error);
-      message.error(
-        `Gagal mengirim notifikasi WhatsApp: ${
-          error instanceof Error ? error.message : String(error)
-        }`
-      );
-      setSendingNotification(false);
-      return false;
-    }
-  };
 
   const handleApprove = () => {
     if (!visitId) {
@@ -241,7 +141,7 @@ export const HomeVisitApproval = () => {
       return;
     }
 
-    Modal.confirm({
+    modal.confirm({
       title: "Konfirmasi Persetujuan",
       content: "Apakah Anda yakin ingin menyetujui kunjungan rumah ini?",
       okText: "Ya, Setujui",
@@ -251,7 +151,7 @@ export const HomeVisitApproval = () => {
           setLoading(true);
 
           // First, approve the home visit
-          await new Promise<void>((resolve, reject) => {
+          const notification = await new Promise<any>((resolve, reject) => {
             approveVisit(
               {
                 url: `${apiUrl}/home-visits/${visitId}/approve/parent`,
@@ -268,7 +168,7 @@ export const HomeVisitApproval = () => {
                   } else {
                     setVisitStatus("approved"); // Fallback
                   }
-                  resolve();
+                  resolve(response?.data?.notification);
                 },
                 onError: (error) => {
                   reject(error);
@@ -277,8 +177,7 @@ export const HomeVisitApproval = () => {
             );
           });
 
-          // Then send WhatsApp notification to teacher
-          await sendApprovalNotification();
+          warnIfTeacherNotNotified(notification);
 
           // Show success message
           setSuccess(
@@ -305,7 +204,7 @@ export const HomeVisitApproval = () => {
       setLoading(true);
 
       // First, reject the home visit
-      await new Promise<void>((resolve, reject) => {
+      const notification = await new Promise<any>((resolve, reject) => {
         rejectVisit(
           {
             url: `${apiUrl}/home-visits/${visitId}/reject/parent`,
@@ -324,7 +223,7 @@ export const HomeVisitApproval = () => {
               } else {
                 setVisitStatus("rejected"); // Fallback
               }
-              resolve();
+              resolve(response?.data?.notification);
             },
             onError: (error) => {
               reject(error);
@@ -333,8 +232,7 @@ export const HomeVisitApproval = () => {
         );
       });
 
-      // Then send WhatsApp notification to teacher
-      await sendTeacherNotification(reason);
+      warnIfTeacherNotNotified(notification);
 
       // Hide modal and show success message
       setRejectModalVisible(false);
@@ -449,19 +347,18 @@ export const HomeVisitApproval = () => {
         <Row gutter={[16, 16]}>
           {/* Student Information Card */}
           <Col xs={24} sm={24} md={12}>
-            <Card
+            <Card styles={{ body: { padding: "16px" } }}
               title={
                 <Space>
                   <UserOutlined />
                   <span>Informasi Siswa</span>
                 </Space>
               }
-              bordered={false}
+              variant="borderless"
               style={{
                 height: "100%",
                 boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
               }}
-              bodyStyle={{ padding: "16px" }}
             >
               <Space direction="vertical" style={{ width: "100%" }}>
                 <div>
@@ -490,19 +387,18 @@ export const HomeVisitApproval = () => {
 
           {/* Visit Status Card */}
           <Col xs={24} sm={24} md={12}>
-            <Card
+            <Card styles={{ body: { padding: "16px" } }}
               title={
                 <Space>
                   <CalendarOutlined />
                   <span>Status Kunjungan</span>
                 </Space>
               }
-              bordered={false}
+              variant="borderless"
               style={{
                 height: "100%",
                 boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
               }}
-              bodyStyle={{ padding: "16px" }}
             >
               <Space direction="vertical" style={{ width: "100%" }}>
                 <div>
@@ -542,16 +438,15 @@ export const HomeVisitApproval = () => {
 
           {/* Visit Details Card */}
           <Col xs={24}>
-            <Card
+            <Card styles={{ body: { padding: "16px" } }}
               title={
                 <Space>
                   <FileTextOutlined />
                   <span>Detail Kunjungan</span>
                 </Space>
               }
-              bordered={false}
+              variant="borderless"
               style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}
-              bodyStyle={{ padding: "16px" }}
             >
               {/* Mobile-friendly descriptions */}
               <div className="mobile-descriptions">
@@ -672,7 +567,7 @@ export const HomeVisitApproval = () => {
                 type="primary"
                 icon={<CheckOutlined />}
                 onClick={handleApprove}
-                loading={isApproving || sendingNotification}
+                loading={isApproving}
                 size="large"
                 style={{ minWidth: "160px" }}
               >
@@ -725,10 +620,10 @@ export const HomeVisitApproval = () => {
             key="submit"
             type="primary"
             danger
-            loading={isRejecting || sendingNotification}
+            loading={isRejecting}
             onClick={() => form.submit()}
           >
-            {sendingNotification ? "Mengirim Notifikasi..." : "Tolak Kunjungan"}
+            Tolak Kunjungan
           </Button>,
         ]}
       >

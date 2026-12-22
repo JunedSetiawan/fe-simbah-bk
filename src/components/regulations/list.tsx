@@ -22,6 +22,7 @@ import {
   Badge,
   Row,
   Grid,
+  Form,
 } from "antd";
 import {
   EyeOutlined,
@@ -31,7 +32,6 @@ import {
   FileTextOutlined,
   ClockCircleOutlined,
 } from "@ant-design/icons";
-import { AntdInferencer } from "@refinedev/inferencer/antd";
 const { Title, Text } = Typography;
 
 export const RegulationList = () => {
@@ -44,7 +44,13 @@ export const RegulationList = () => {
   //   resource: "regulations",
   //   action: "delete",
   // });
-  const { tableProps, sorters, setCurrent, setPageSize } = useTable({
+  const {
+    tableProps,
+    searchFormProps,
+    sorters,
+    setCurrentPage: setCurrent,
+    setPageSize,
+  } = useTable({
     syncWithLocation: true,
     sorters: {
       initial: [{ field: "id", order: "asc" }],
@@ -80,7 +86,7 @@ export const RegulationList = () => {
 
   return (
     <Card
-      bordered={false}
+      variant="borderless"
       className="regulation-list-card"
       title={
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -103,6 +109,9 @@ export const RegulationList = () => {
         </CreateButton>
       }
     >
+      {/* No filter form here, but useTable (syncWithLocation) reads its search
+          form on mount: connect it without rendering anything. */}
+      <Form form={searchFormProps.form} component={false} />
       <Table
         {...tableProps}
         rowKey="id"

@@ -1,29 +1,33 @@
 "use client";
 
 import React, { useState } from "react";
-import { Create, useForm, useSelect } from "@refinedev/antd";
+import {
+  Create,
+  useForm,
+} from "@refinedev/antd";
+import { useSelect } from "@hooks/useSelect";
 import {
   Form,
   Input,
   Select,
   Button,
   Divider,
-  notification,
   Spin,
   Modal,
   Alert,
 } from "antd";
+import { notification, modal } from "@utils/antdStatic";
 import {
   useApiUrl,
-  useCustom,
   useCreate,
   useNavigation,
   CanAccess,
 } from "@refinedev/core";
+import { useCustom } from "@hooks/useCustom";
 import { SelectProps } from "antd/lib";
-import axios from "axios";
 import UnauthorizedPage from "@app/unauthorized";
 
+import { sendWhatsApp } from "@utils/whatsapp";
 // Define interfaces
 interface Student {
   user_id: string;
@@ -53,35 +57,28 @@ interface StudentParent {
 // WhatsApp Service for frontend
 const WhatsAppService = {
   async sendMessage(data: Record<string, any>) {
+    if (!data.target || !data.message) {
+      throw new Error("Missing required fields: target or message");
+    }
+    // Fonnte expects a Unix timestamp (seconds) for scheduled messages.
+    const schedule =
+      data.schedule && data.schedule !== "0"
+        ? Math.floor(new Date(data.schedule).getTime() / 1000)
+        : undefined;
     try {
-      const formData = new URLSearchParams();
-      for (const key in data) {
-        formData.append(key, data[key]);
-      }
-
-      const response = await axios.post(
-        "https://api.fonnte.com/send",
-        formData,
-        {
-          headers: {
-            Authorization: process.env.NEXT_PUBLIC_TOKEN_FONNTE_API,
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-        }
-      );
-
-      if (!response.data.status) {
-        throw new Error(`API Fonnte error: ${response.data.reason}`);
-      }
-
-      return response.data;
+      return await sendWhatsApp({
+        target: String(data.target),
+        message: String(data.message),
+        schedule,
+        delay: data.delay !== undefined ? Number(data.delay) : undefined,
+      });
     } catch (error: any) {
       throw new Error(`Failed to send message: ${error.message}`);
     }
   },
 };
 
-export const ViolationsCreate = () => {
+const ViolationsCreateContent = () => {
   const { TextArea } = Input;
   const { list } = useNavigation();
   const { formProps, saveButtonProps } = useForm();
@@ -118,7 +115,11 @@ export const ViolationsCreate = () => {
   const [studentParents, setStudentParents] = useState<StudentParent[]>([]);
 
   // Fetch students when class is selected
-  const { isLoading: isLoadingStudents } = useCustom<{ data: Student[] }>({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom<{ data: Student[] }>({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -151,7 +152,11 @@ export const ViolationsCreate = () => {
   });
 
   // Fetch parents when student is selected
-  const { isLoading: isLoadingParents } = useCustom<{ data: StudentParent[] }>({
+  const {
+    query: {
+      isLoading: isLoadingParents
+    }
+  } = useCustom<{ data: StudentParent[] }>({
     url: selectedStudentId
       ? `${apiUrl}/students/${selectedStudentId}/parents`
       : "",
@@ -317,7 +322,7 @@ export const ViolationsCreate = () => {
         });
 
         // Ask user if they want to proceed without sending notifications
-        Modal.confirm({
+        modal.confirm({
           title: "No parents found",
           content:
             "Do you want to create the violation record without sending WhatsApp notifications?",
@@ -438,11 +443,7 @@ export const ViolationsCreate = () => {
   };
 
   return (
-    <CanAccess
-      resource="violations"
-      action="create"
-      fallback={<UnauthorizedPage />}
-    >
+    <>
       <Create
         saveButtonProps={{
           ...saveButtonProps,
@@ -581,6 +582,14 @@ export const ViolationsCreate = () => {
           </Modal>
         </Form>
       </Create>
-    </CanAccess>
+    </>
   );
 };
+
+// Check access before mounting the page, so the form created by useForm /
+// useTable is connected to its <Form> on the first render.
+export const ViolationsCreate = () => (
+  <CanAccess resource="violations" action="create" fallback={<UnauthorizedPage />}>
+    <ViolationsCreateContent />
+  </CanAccess>
+);

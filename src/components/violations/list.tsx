@@ -4,12 +4,12 @@ import React, { useState } from "react";
 import {
   BaseRecord,
   useMany,
-  useCustom,
   useApiUrl,
-  useSelect,
   useGo,
   CanAccess,
 } from "@refinedev/core";
+import { useSelect } from "@hooks/useCoreSelect";
+import { useCustom } from "@hooks/useCustom";
 import {
   useTable,
   List,
@@ -37,8 +37,8 @@ import {
   Modal,
   Input,
   Grid,
-  notification,
 } from "antd";
+import { notification } from "@utils/antdStatic";
 import dayjs from "dayjs";
 import {
   ClearOutlined,
@@ -60,10 +60,9 @@ pdfMake.vfs = pdfFonts; // pdfmake >= 0.2.20 exports the vfs object directly
 
 const { Text } = Typography;
 
-export const ViolationsList = () => {
+const ViolationsListContent = () => {
   // Separate forms for each filter
   const [filterForm] = Form.useForm(); // For the monthly class report
-  const [searchForm] = Form.useForm(); // For the main violations table
 
   // States for the monthly class report (filtered tab)
   const [classId, setClassId] = useState<string | null>(null);
@@ -75,10 +74,6 @@ export const ViolationsList = () => {
   // States for the main violations table search
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [students, setStudents] = useState<any[]>([]);
-  const [tableFilters, setTableFilters] = useState({
-    classId: undefined,
-    studentId: undefined,
-  });
 
   // PDF states
   const apiUrl = useApiUrl();
@@ -100,45 +95,35 @@ export const ViolationsList = () => {
     optionValue: "year",
   });
 
-  console.log("schoolYearOptions", schoolYearOptions);
-
   // Standard violations table (index method)
-  const { tableProps, tableQuery } = useTable({
+  const { tableProps, tableQuery, searchFormProps } = useTable({
     resource: "violations",
     syncWithLocation: true,
     pagination: {
       pageSize: 10,
     },
-    filters: {
-      initial: [
-        {
-          field: "studentClasses.class.id",
-          operator: "eq",
-          value: tableFilters.classId,
-        },
-        {
-          field: "studentClasses.user.student.id",
-          operator: "eq",
-          value: tableFilters.studentId,
-        },
-      ],
-      permanent: [
-        {
-          field: "studentClasses.class.id",
-          operator: "eq",
-          value: tableFilters.classId,
-        },
-        {
-          field: "studentClasses.user.student.id",
-          operator: "eq",
-          value: tableFilters.studentId,
-        },
-      ],
-    },
+    // Filters come from the search form (searchFormProps).
+    onSearch: (values: any) => [
+      {
+        field: "studentClasses.class.id",
+        operator: "eq",
+        value: values.classId,
+      },
+      {
+        field: "studentClasses.user.student.id",
+        operator: "eq",
+        value: values.studentId,
+      },
+    ],
   });
+  const searchForm = searchFormProps.form!;
 
   // Fetch students when class is selected for the search form
-  const { isLoading: isLoadingStudents } = useCustom<{ data: any[] }>({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom<{ data: any[] }>({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -183,7 +168,13 @@ export const ViolationsList = () => {
       : [];
 
   // Student violations data (studentViolations method) for filtered tab
-  const { data: studentViolationsData, isLoading: studentViolationsLoading } =
+  const {
+    query: {
+      isLoading: studentViolationsLoading
+    },
+
+    result: studentViolationsData
+  } =
     useCustom({
       url: `${apiUrl}/violations/students`,
       method: "get",
@@ -208,24 +199,14 @@ export const ViolationsList = () => {
     searchForm.setFieldsValue({ studentId: undefined }); // Reset student when class changes
   };
 
-  // Handle search button click
-  const handleSearch = (values: { classId: any; studentId: any }) => {
-    // Update filters for the main table
-    setTableFilters({
-      classId: values.classId,
-      studentId: values.studentId,
-    });
-  };
 
   // Handle reset button click for search form
   const handleResetSearch = () => {
     searchForm.resetFields();
     setSelectedClassId(null);
     setStudents([]);
-    setTableFilters({
-      classId: undefined,
-      studentId: undefined,
-    });
+    // Re-run the search with the cleared form.
+    searchForm.submit();
   };
 
   // Handle filter submission for monthly report
@@ -257,7 +238,9 @@ export const ViolationsList = () => {
   };
 
   // Fetch regulation data for display
-  const { data: regulationData, isLoading: regulationIsLoading } = useMany({
+  const { result: regulationData, query: {
+    isLoading: regulationIsLoading
+  } } = useMany({
     resource: "regulations",
     ids: tableProps?.dataSource?.map((item) => item?.regulationId) ?? [],
     queryOptions: {
@@ -356,11 +339,7 @@ export const ViolationsList = () => {
   const shouldShowSearchForms = activeTab !== "problematic";
 
   return (
-    <CanAccess
-      resource="violations"
-      action="list"
-      fallback={<UnauthorizedPage />}
-    >
+    <>
       <List title="Daftar Pelanggaran Ketertiban">
         {/* Monthly Class Report Filter */}
         {shouldShowSearchForms && (
@@ -423,7 +402,7 @@ export const ViolationsList = () => {
                 </Space>
               }
             >
-              <Form form={searchForm} layout="vertical" onFinish={handleSearch}>
+              <Form {...searchFormProps} layout="vertical">
                 <Row gutter={[16, 16]}>
                   <Col xs={24} sm={12} md={6}>
                     <Form.Item name="classId" label="Kelas">
@@ -846,6 +825,19 @@ export const ViolationsList = () => {
           )}
         </Modal>
       </List>
-    </CanAccess>
+    </>
   );
 };
+
+// Check access before mounting the page, so useTable's search form is
+// connected to its <Form> on the first render.
+export const ViolationsList = () => (
+  <CanAccess
+    resource="violations"
+    action="list"
+    fallback={<UnauthorizedPage />}
+  >
+    <ViolationsListContent />
+  </CanAccess>
+);
+

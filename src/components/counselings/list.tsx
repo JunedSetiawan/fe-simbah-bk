@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { BaseRecord, useApiUrl, useCustom, useSelect } from "@refinedev/core";
+import {
+  BaseRecord,
+  useApiUrl,
+} from "@refinedev/core";
+import { useSelect } from "@hooks/useCoreSelect";
+import { useCustom } from "@hooks/useCustom";
 import {
   useTable,
   List,
@@ -27,9 +32,9 @@ import {
   Input,
   Radio,
   Divider,
-  notification,
   DatePicker,
 } from "antd";
+import { notification } from "@utils/antdStatic";
 import {
   EyeOutlined,
   EditOutlined,
@@ -46,66 +51,35 @@ export const CounselingList = () => {
   // State for filter values
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [students, setStudents] = useState<any[]>([]);
-  const [filters, setFilters] = useState({
-    classId: undefined,
-    studentId: undefined,
-    serviceField: undefined,
-    serviceType: undefined,
-  });
-
-  // Form instance for the filter form
-  const [form] = Form.useForm();
 
   // Table with filters
   const { tableProps, searchFormProps } = useTable({
     syncWithLocation: true,
-    filters: {
-      initial: [
-        {
-          field: "studentClasses.class.id",
-          operator: "eq",
-          value: filters.classId,
-        },
-        {
-          field: "studentClasses.user.student.id",
-          operator: "eq",
-          value: filters.studentId,
-        },
-        {
-          field: "serviceField",
-          operator: "eq",
-          value: filters.serviceField,
-        },
-        {
-          field: "serviceType",
-          operator: "eq",
-          value: filters.serviceType,
-        },
-      ],
-      permanent: [
-        {
-          field: "studentClasses.class.id",
-          operator: "eq",
-          value: filters.classId,
-        },
-        {
-          field: "studentClasses.user.student.id",
-          operator: "eq",
-          value: filters.studentId,
-        },
-        {
-          field: "serviceField",
-          operator: "eq",
-          value: filters.serviceField,
-        },
-        {
-          field: "serviceType",
-          operator: "eq",
-          value: filters.serviceType,
-        },
-      ],
-    },
+    // Filters come from the search form (searchFormProps).
+    onSearch: (values: any) => [
+      {
+        field: "studentClasses.class.id",
+        operator: "eq",
+        value: values.classId,
+      },
+      {
+        field: "studentClasses.user.student.id",
+        operator: "eq",
+        value: values.studentId,
+      },
+      {
+        field: "serviceField",
+        operator: "eq",
+        value: values.serviceField,
+      },
+      {
+        field: "serviceType",
+        operator: "eq",
+        value: values.serviceType,
+      },
+    ],
   });
+  const form = searchFormProps.form!;
 
   // Get class options
   const { options: classOptions } = useSelect({
@@ -115,7 +89,11 @@ export const CounselingList = () => {
   });
 
   // Fetch students when class is selected
-  const { isLoading: isLoadingStudents } = useCustom<{ data: any[] }>({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom<{ data: any[] }>({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -191,39 +169,13 @@ export const CounselingList = () => {
     form.setFieldsValue({ studentId: undefined }); // Reset student when class changes
   };
 
-  // Handle search button click
-  const handleSearch = (values: {
-    classId: any;
-    studentId: any;
-    serviceField: any;
-    serviceType: any;
-  }) => {
-    // Update filters
-    setFilters({
-      classId: values.classId,
-      studentId: values.studentId,
-      serviceField: values.serviceField,
-      serviceType: values.serviceType,
-    });
-
-    // Trigger table refresh
-    searchFormProps.form?.submit();
-  };
-
   // Handle reset button click
   const handleReset = () => {
     form.resetFields();
     setSelectedClassId(null);
     setStudents([]);
-    setFilters({
-      classId: undefined,
-      studentId: undefined,
-      serviceField: undefined,
-      serviceType: undefined,
-    });
-
-    // Trigger table refresh
-    searchFormProps.form?.submit();
+    // Re-run the search with the cleared form.
+    form.submit();
   };
 
   const breakpoint = Grid.useBreakpoint();
@@ -242,7 +194,7 @@ export const CounselingList = () => {
           </Space>
         }
       >
-        <Form form={form} layout="vertical" onFinish={handleSearch}>
+        <Form {...searchFormProps} layout="vertical">
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={12} md={6}>
               <Form.Item name="classId" label="Kelas">

@@ -11,10 +11,10 @@ import {
   Button,
   Space,
   Upload,
-  message,
   Badge,
   Alert,
   Select,
+  message,
 } from "antd";
 import dayjs from "dayjs";
 import {
@@ -32,13 +32,13 @@ import UnauthorizedPage from "@app/unauthorized";
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
 
-export const HomeVisitsEdit = () => {
+const HomeVisitsEditContent = () => {
   const apiUrl = useApiUrl();
   const [messageApi, contextHolder] = message.useMessage();
 
   const [fileList, setFileList] = useState<UploadFile[]>([]);
 
-  const { formProps, saveButtonProps, queryResult, formLoading } = useForm({
+  const { formProps, saveButtonProps, query: queryResult, formLoading } = useForm({
     redirect: "list",
     queryOptions: {
       enabled: true,
@@ -109,11 +109,7 @@ export const HomeVisitsEdit = () => {
   };
 
   return (
-    <CanAccess
-      resource="home-visits"
-      action="edit"
-      fallback={<UnauthorizedPage />}
-    >
+    <>
       <>
         {contextHolder}
 
@@ -154,7 +150,7 @@ export const HomeVisitsEdit = () => {
               </div>
             }
             style={{ marginBottom: 24 }}
-            bordered={false}
+            variant="borderless"
           >
             <Space direction="vertical" size={12}>
               <div>
@@ -206,7 +202,7 @@ export const HomeVisitsEdit = () => {
               </div>
             }
             style={{ marginBottom: 24 }}
-            bordered={false}
+            variant="borderless"
           >
             <Space direction="vertical" size={12}>
               <div>
@@ -247,7 +243,7 @@ export const HomeVisitsEdit = () => {
                   <span>Detail Hasil Kunjungan</span>
                 </div>
               }
-              bordered={false}
+              variant="borderless"
             >
               <Form.Item
                 name="involved_persons"
@@ -361,6 +357,14 @@ export const HomeVisitsEdit = () => {
           </Form>
         </Edit>
       </>
-    </CanAccess>
+    </>
   );
 };
+
+// Check access before mounting the page, so the form created by useForm /
+// useTable is connected to its <Form> on the first render.
+export const HomeVisitsEdit = () => (
+  <CanAccess resource="home-visits" action="edit" fallback={<UnauthorizedPage />}>
+    <HomeVisitsEditContent />
+  </CanAccess>
+);

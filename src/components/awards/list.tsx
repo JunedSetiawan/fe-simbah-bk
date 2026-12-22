@@ -8,9 +8,9 @@ import {
   useCustomMutation,
   useNotification,
   CanAccess,
-  useSelect,
-  useCustom,
 } from "@refinedev/core";
+import { useSelect } from "@hooks/useCoreSelect";
+import { useCustom } from "@hooks/useCustom";
 import {
   useTable,
   List,
@@ -31,12 +31,12 @@ import {
   Card,
   Tabs,
   Grid,
-  notification,
   Form,
   Row,
   Col,
   Select,
 } from "antd";
+import { notification } from "@utils/antdStatic";
 import {
   ClockCircleOutlined,
   CheckOutlined,
@@ -204,7 +204,7 @@ export const AwardsList = () => {
         }
         headerButtons={({ defaultButtons }) => <>{defaultButtons}</>}
       >
-        <Card bordered={false}>
+        <Card variant="borderless">
           <Tabs
             defaultActiveKey="proposed"
             items={tabs}
@@ -224,39 +224,16 @@ const AwardsTable = ({
   registerRefetch,
   refetchTables,
 }: any) => {
-  const [filters, setFilters] = useState({
-    classId: undefined,
-    studentId: undefined,
-  });
   const {
+    searchFormProps,
     tableProps: filteredTableProps,
-    tableQuery: { refetch },
+    tableQuery: {
+      refetch
+    },
   } = useTable({
     syncWithLocation: true,
     filters: {
-      initial: [
-        {
-          field: "studentClasses.class.id",
-          operator: "eq",
-          value: filters.classId,
-        },
-        {
-          field: "studentClasses.user.student.id",
-          operator: "eq",
-          value: filters.studentId,
-        },
-      ],
       permanent: [
-        {
-          field: "studentClasses.class.id",
-          operator: "eq",
-          value: filters.classId,
-        },
-        {
-          field: "studentClasses.user.student.id",
-          operator: "eq",
-          value: filters.studentId,
-        },
         {
           field: "status",
           operator: "eq",
@@ -264,7 +241,21 @@ const AwardsTable = ({
         },
       ],
     },
+    // Filters come from the search form (searchFormProps).
+    onSearch: (values: any) => [
+      {
+        field: "studentClasses.class.id",
+        operator: "eq",
+        value: values.classId,
+      },
+      {
+        field: "studentClasses.user.student.id",
+        operator: "eq",
+        value: values.studentId,
+      },
+    ],
   });
+  const form = searchFormProps.form!;
 
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [students, setStudents] = useState<any[]>([]);
@@ -279,7 +270,11 @@ const AwardsTable = ({
   });
 
   // Fetch students when class is selected
-  const { isLoading: isLoadingStudents } = useCustom<{ data: any[] }>({
+  const {
+    query: {
+      isLoading: isLoadingStudents
+    }
+  } = useCustom<{ data: any[] }>({
     url: selectedClassId ? `${apiUrl}/classes/${selectedClassId}/students` : "",
     method: "get",
     queryOptions: {
@@ -325,30 +320,10 @@ const AwardsTable = ({
         }))
       : [];
 
-  // Form instance for the filter form
-  const [form] = Form.useForm();
-
   // Handle class selection
   const handleClassChange = (value: any) => {
     setSelectedClassId(value);
     form.setFieldsValue({ studentId: undefined }); // Reset student when class changes
-  };
-
-  // Handle search button click
-  const handleSearch = (values: {
-    classId: any;
-    studentId: any;
-    serviceField: any;
-    serviceType: any;
-  }) => {
-    // Update filters
-    setFilters({
-      classId: values.classId,
-      studentId: values.studentId,
-    });
-
-    // // Trigger table refresh
-    // searchFormProps.form?.submit();
   };
 
   // Handle reset button click
@@ -356,13 +331,8 @@ const AwardsTable = ({
     form.resetFields();
     setSelectedClassId(null);
     setStudents([]);
-    setFilters({
-      classId: undefined,
-      studentId: undefined,
-    });
-
-    // Trigger table refresh
-    // searchFormProps.form?.submit();
+    // Re-run the search with the cleared form.
+    form.submit();
   };
 
   // Register this table's refetch function
@@ -379,10 +349,14 @@ const AwardsTable = ({
     };
   }, [refetch, status, registerRefetch]);
 
-  const { mutate: updateStatus, isLoading: updateStatusLoading } =
+  const { mutate: updateStatus, mutation: {
+    isPending: updateStatusLoading
+  } } =
     useCustomMutation();
 
-  const { data: regulationData, isLoading: regulationIsLoading } = useMany({
+  const { result: regulationData, query: {
+    isLoading: regulationIsLoading
+  } } = useMany({
     resource: "regulations",
     ids:
       filteredTableProps?.dataSource?.map((item) => item?.regulationId) ?? [],
@@ -473,7 +447,7 @@ const AwardsTable = ({
           </Space>
         }
       >
-        <Form form={form} layout="vertical" onFinish={handleSearch}>
+        <Form {...searchFormProps} layout="vertical">
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={12} md={6}>
               <Form.Item name="classId" label="Kelas">

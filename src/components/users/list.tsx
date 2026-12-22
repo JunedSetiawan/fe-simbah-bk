@@ -9,7 +9,7 @@ import {
   ShowButton,
   DeleteButton,
 } from "@refinedev/antd";
-import { Table, Space } from "antd";
+import { Table, Space, Form } from "antd";
 import UnauthorizedPage from "@app/unauthorized";
 
 interface Parent {
@@ -64,8 +64,8 @@ interface User {
 //   data: User[];
 // }
 
-export const UserList = () => {
-  const { tableProps } = useTable<User>({
+const UserListContent = () => {
+  const { tableProps, searchFormProps } = useTable<User>({
     syncWithLocation: true,
     meta: {
       fields: [
@@ -95,7 +95,10 @@ export const UserList = () => {
   const dataSource = tableProps.dataSource || [];
 
   return (
-    <CanAccess resource="users" action="list" fallback={<UnauthorizedPage />}>
+    <>
+      {/* No filter form here, but useTable (syncWithLocation) reads its search
+          form on mount: connect it without rendering anything. */}
+      <Form form={searchFormProps.form} component={false} />
       <List>
         <Table {...tableProps} rowKey="id">
           <Table.Column dataIndex="username" title="Username" />
@@ -156,6 +159,14 @@ export const UserList = () => {
           />
         </Table>
       </List>
-    </CanAccess>
+    </>
   );
 };
+
+// Check access before mounting the page, so the form created by useForm /
+// useTable is connected to its <Form> on the first render.
+export const UserList = () => (
+  <CanAccess resource="users" action="list" fallback={<UnauthorizedPage />}>
+    <UserListContent />
+  </CanAccess>
+);
